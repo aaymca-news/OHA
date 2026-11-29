@@ -278,6 +278,8 @@
         </div>
     </footer>
 
+    @include('partials.cookie-notice')
+
     <script>
         (function () {
             // Each part rises into view once, as it is reached.

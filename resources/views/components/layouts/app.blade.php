@@ -204,5 +204,6 @@
     @if (auth()->check() && session('oha.offer_sign_out_others'))
         @include('partials.sign-out-others-offer')
     @endif
+    @include('partials.cookie-notice')
 </body>
 </html>

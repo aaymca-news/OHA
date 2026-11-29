@@ -1,4 +1,4 @@
-@props(['title'])
+@props(['title', 'wide' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -22,7 +22,11 @@
         <p class="text-[1.125rem] font-bold text-on-surface">{{ __('oha.app.title') }}</p>
     </div>
 
-    <main class="w-full max-w-[28rem] bg-surface-container-lowest border border-[#e7e5e0] border-t-[3px] border-t-brand-red rounded-2xl shadow-[0_8px_30px_rgba(20,20,20,0.06)] p-lg sm:p-[32px]">
+    {{-- Wide: a long text to read (the Privacy Notice); otherwise a narrow form card. --}}
+    <main @class([
+        'w-full bg-surface-container-lowest border border-[#e7e5e0] border-t-[3px] border-t-brand-red rounded-2xl shadow-[0_8px_30px_rgba(20,20,20,0.06)] p-lg sm:p-[32px]',
+        $wide ? 'max-w-[48rem]' : 'max-w-[28rem]',
+    ])>
         <h1 class="text-[1.375rem] font-bold text-on-surface mb-md">{{ $title }}</h1>
         <x-flash />
         {{ $slot }}
@@ -36,5 +40,6 @@
     @if (\App\Http\Controllers\IdleSessionController::demoVisitor())
         @include('partials.idle-sign-out')
     @endif
+    @include('partials.cookie-notice')
 </body>
 </html>
