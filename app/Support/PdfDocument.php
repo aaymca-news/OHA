@@ -53,7 +53,15 @@ final class PdfDocument
 
     private int $page = -1;
 
+    /** The document's subject, in its properties: who downloaded it, and when (DownloadStamp). */
+    private ?string $subject = null;
+
     public function __construct(private readonly string $title) {}
+
+    public function subject(string $subject): void
+    {
+        $this->subject = $subject;
+    }
 
     public function addPage(): void
     {
@@ -197,7 +205,8 @@ final class PdfDocument
             2 => '', // the page tree, once the pages are numbered
             3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
             4 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-            5 => sprintf('<< /Title (%s) /Producer (AAYMCA OHA platform) /CreationDate (D:%s) >>', self::escape(self::encode($this->title)), now()->format('YmdHis')),
+            5 => sprintf('<< /Title (%s)%s /Producer (AAYMCA OHA platform) /CreationDate (D:%s) >>', self::escape(self::encode($this->title)),
+                $this->subject !== null ? ' /Subject ('.self::escape(self::encode($this->subject)).')' : '', now()->format('YmdHis')),
         ];
         $kids = [];
         foreach ($this->pages as $content) {

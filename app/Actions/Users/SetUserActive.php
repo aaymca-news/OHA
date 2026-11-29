@@ -37,13 +37,17 @@ final class SetUserActive
                 }
             }
 
-            $user->update(['active' => $active]);
+            // Brought back after their last day of access: that day no longer applies.
+            $clearedLastDay = $active && $user->accessHasEnded() ? $user->access_ends_on?->toDateString() : null;
+            $user->forceFill(['active' => $active] + ($clearedLastDay !== null ? ['access_ends_on' => null] : []))->save();
 
             if (! $active) {
                 DB::table('sessions')->where('user_id', $user->id)->delete();
+                $user->forceFill(['remember_token' => null])->save();
             }
 
-            Audit::record($admin, $active ? 'user.reactivated' : 'user.deactivated', $user);
+            Audit::record($admin, $active ? 'user.reactivated' : 'user.deactivated', $user,
+                payload: $clearedLastDay !== null ? ['last_day_cleared' => $clearedLastDay] : []);
 
             return $user;
         });

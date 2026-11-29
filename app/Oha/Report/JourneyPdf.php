@@ -52,7 +52,7 @@ final class JourneyPdf
 
     public function __construct(private readonly Journeys $journeys) {}
 
-    public function build(Assessment $assessment): string
+    public function build(Assessment $assessment, ?string $stamp = null): string
     {
         $steps = $this->journeys->of($assessment);
         if ($steps === []) {
@@ -68,9 +68,16 @@ final class JourneyPdf
         $pages = $this->pdf->pageCount();
         for ($i = 0; $i < $pages; $i++) {
             $this->pdf->onPage($i);
-            $this->pdf->line(self::LEFT, 806, self::LEFT + self::WIDTH, 806, 0.5, self::HAIR);
-            $this->pdf->text(self::LEFT, 820, $movement->name.' · the '.$assessment->period_label.' cycle’s journey · AAYMCA', 8, false, self::MUTED);
-            $this->pdf->text(self::LEFT + self::WIDTH, 820, 'Page '.($i + 1).' of '.$pages, 8, false, self::MUTED, 'right');
+            $this->pdf->line(self::LEFT, 798, self::LEFT + self::WIDTH, 798, 0.5, self::HAIR);
+            $this->pdf->text(self::LEFT, 810, $movement->name.' · the '.$assessment->period_label.' cycle’s journey · AAYMCA', 8, false, self::MUTED);
+            $this->pdf->text(self::LEFT + self::WIDTH, 810, 'Page '.($i + 1).' of '.$pages, 8, false, self::MUTED, 'right');
+            // Who downloaded it, and when (DownloadStamp, 29 Nov 2026).
+            if ($stamp !== null) {
+                $this->pdf->text(self::LEFT, 822, $stamp, 8, false, self::MUTED);
+            }
+        }
+        if ($stamp !== null) {
+            $this->pdf->subject($stamp);
         }
 
         return $this->pdf->output();

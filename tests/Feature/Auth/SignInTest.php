@@ -2,9 +2,12 @@
 
 use App\Models\AuditEvent;
 use App\Models\User;
+use App\Support\KnownDevices;
 
 beforeEach(function () {
     $this->user = User::factory()->create(['email' => 'tendai.moyo@aaymca.test']);
+    // A computer Tendai has signed in on before: the password is enough (SignInCodesTest has the rest).
+    $this->withCookie(KnownDevices::COOKIE, knownDevice($this->user));
 });
 
 it('signs a user in and sends them to the dashboard', function () {
@@ -43,8 +46,9 @@ it('locks sign-in after five failed attempts', function () {
         $this->post(route('login.store'), ['email' => 'tendai.moyo@aaymca.test', 'password' => 'wrong']);
     }
 
+    // Locked for 15 minutes (decided 29 Nov 2026): even the right password is refused, and the page says why.
     $this->post(route('login.store'), ['email' => 'tendai.moyo@aaymca.test', 'password' => 'password'])
-        ->assertStatus(429);
+        ->assertSessionHasErrors(['email' => 'This account is locked after 5 failed sign-ins. Try again in 15 minutes, or ask a Technical Administrator to unlock it.']);
 
     $this->assertGuest();
 });
@@ -61,12 +65,14 @@ it('has no public sign-up', function () {
     $this->post('/register', ['name' => 'X', 'email' => 'x@example.org', 'password' => 'Password12345'])->assertNotFound();
 });
 
-it('has no two-step verification: every role signs in with a password alone', function () {
+it('asks for no authenticator app: the second step is a code by email, on a new computer only', function () {
     $admin = User::factory()->superAdmin()->create(['email' => 'achieng@aaymca.test']);
 
+    // A computer Achieng has not used before: a code by email first (29 Nov 2026).
+    $this->withCookie(KnownDevices::COOKIE, 'a-browser-nobody-signed-in-on');
     $this->post(route('login.store'), ['email' => 'achieng@aaymca.test', 'password' => 'password'])
-        ->assertRedirect('/dashboard');
-    $this->assertAuthenticatedAs($admin);
+        ->assertRedirect(route('sign-in.code'));
+    $this->assertGuest();
 
     $this->post('/user/two-factor-authentication')->assertNotFound();
     $this->get('/two-factor-challenge')->assertNotFound();

@@ -5,8 +5,12 @@
 <x-layouts.app title="Users & Roles" subtitle="Everyone who signs in: their role, and for AAYMCA staff, the assessments they are assigned. Assessments are handed out on the Assessments page.">
     <div class="flex flex-wrap items-center gap-sm">
         <x-segmented label="Which users">
-            <x-segmented.link :href="route('admin.users.index')" :active="$filter !== 'boards' && $filter !== 'visitors'">AAYMCA Secretariat</x-segmented.link>
+            <x-segmented.link :href="route('admin.users.index')" :active="! in_array($filter, ['boards', 'visitors', 'codes'], true)">AAYMCA Secretariat</x-segmented.link>
             <x-segmented.link :href="route('admin.users.index', ['show' => 'boards'])" :active="$filter === 'boards'">National Movements</x-segmented.link>
+            @unless (config('oha.demo'))
+                {{-- The emailed codes still usable, to help someone they did not reach (29 Nov 2026). --}}
+                <x-segmented.link :href="route('admin.users.index', ['show' => 'codes'])" :active="$filter === 'codes'">Sign-in codes</x-segmented.link>
+            @endunless
             @if ($seesVisitors ?? false)
                 {{-- The demo's showcase only: who has registered for a demo of their own. --}}
                 <x-segmented.link :href="route('admin.users.index', ['show' => 'visitors'])" :active="$filter === 'visitors'">Demo visitors</x-segmented.link>
@@ -17,7 +21,21 @@
         @endunless
     </div>
 
-    @if ($filter === 'visitors')
+    @if ($filter === 'codes')
+        <x-callout tone="info" icon="verified_user">
+            The codes emailed for signing in on a new device, or for a forgotten password, that still work. Before sharing one, make sure it is really them, for example by phone on a number you already have.
+            Showing a code asks for your own password, is recorded, and the person is emailed that you viewed it.
+        </x-callout>
+        <x-panel flush>
+            @forelse ($codes as $code)
+                <div class="px-lg py-md border-t border-[#f2f1ec] first:border-0">
+                    @include('admin.users._code', ['code' => $code, 'from' => 'list', 'person' => true])
+                </div>
+            @empty
+                <div class="px-lg py-lg"><x-empty-state icon="mark_email_read">No code is waiting right now. A code shows here for the {{ config('oha.sign_in.code_minutes') }} minutes it works.</x-empty-state></div>
+            @endforelse
+        </x-panel>
+    @elseif ($filter === 'visitors')
         @php($shared = \App\Demo\Sandboxes::shared())
         <p class="text-[0.875rem] text-on-surface-variant">
             @if ($shared)
@@ -87,7 +105,7 @@
                 <ul class="flex flex-col">
                     @foreach ($users as $u)
                         {{-- One-line @php only in this file: Blade misreads a @php block after a one-line @php(…). --}}
-                        @php([$tone, $state] = ! $u->active ? ['neutral', 'Deactivated'] : ($u->isInvitationPending() ? ['info', 'Invitation pending'] : ['good', 'Active']))
+                        @php([$tone, $state] = ! $u->active ? ['neutral', 'Deactivated'] : ($u->isLocked() ? ['warning', 'Locked'] : ($u->isInvitationPending() ? ['info', 'Invitation pending'] : ['good', 'Active'])))
                         <li @class(['flex flex-wrap items-center gap-x-md gap-y-sm px-lg py-md border-t border-[#f2f1ec] first:border-0 hover:bg-[#fafaf8]', 'opacity-70' => ! $u->active])>
                             <x-avatar :user="$u" />
                             <div class="flex-[999_1_14rem] min-w-0 flex flex-col gap-[2px]">
@@ -97,7 +115,7 @@
                             <div class="flex-[1_1_16rem] min-w-0 flex flex-col gap-[2px] text-[0.8125rem]">
                                 <span class="font-semibold">{{ $u->role->label() }}</span>
                                 @if ($filter === 'boards')
-                                    <span class="text-on-surface-variant">{{ $u->movement?->name }}</span>
+                                    <span class="text-on-surface-variant">{{ $u->movement?->name }}{{ $u->access_ends_on && $u->active ? ' · Access ends after '.$u->access_ends_on->asDay() : '' }}</span>
                                 @elseif ($u->assignedMovements->isEmpty())
                                     <span class="text-on-surface-variant">No assessment assigned</span>
                                 @else

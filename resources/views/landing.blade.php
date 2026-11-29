@@ -274,6 +274,7 @@
         <div class="mx-auto max-w-[72rem] px-md py-md flex flex-col sm:flex-row sm:items-center gap-sm text-[0.8125rem] text-on-surface-variant">
             <img src="{{ asset('images/aaymca-logo.png') }}" alt="{{ __('oha.app.org') }}" width="1200" height="452" class="w-[6.5rem] h-auto" loading="lazy">
             <p class="sm:ml-auto">&copy; {{ now()->year }} {{ __('oha.app.org') }} · <span class="font-semibold text-brand-red-ink">{{ __('oha.app.payoff') }}</span></p>
+            <a href="{{ route('privacy') }}" class="font-semibold text-on-surface underline decoration-[#d3d0c9] underline-offset-2 hover:decoration-on-surface">Privacy and data protection</a>
         </div>
     </footer>
 

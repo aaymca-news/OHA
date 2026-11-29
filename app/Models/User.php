@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'title', 'movement_id', 'active', 'avatar_disk', 'avatar_path'])]
+#[Fillable(['name', 'email', 'password', 'role', 'title', 'movement_id', 'active', 'avatar_disk', 'avatar_path', 'access_ends_on'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -159,6 +159,22 @@ class User extends Authenticatable
         return $this->email_verified_at === null;
     }
 
+    /** Sign-in refused for now, after too many failed sign-ins (App\Support\AccountLock). */
+    public function isLocked(): bool
+    {
+        return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    /**
+     * A National General Secretary or Board Chairperson whose last day of access has passed
+     * (decided 29 Nov 2026). The day ends at midnight in Nairobi, where AAYMCA is.
+     */
+    public function accessHasEnded(): bool
+    {
+        return $this->access_ends_on !== null
+            && $this->access_ends_on->toDateString() < now(config('oha.timezone'))->toDateString();
+    }
+
     /** Their profile photo, if they added one; the file name changes with the photo, so browsers never show an old one. */
     public function avatarUrl(): ?string
     {
@@ -187,6 +203,10 @@ class User extends Authenticatable
             'role' => Role::class,
             'active' => 'boolean',
             'deleted_at' => 'datetime',
+            'failed_sign_ins' => 'integer',
+            'failed_sign_ins_since' => 'datetime',
+            'locked_until' => 'datetime',
+            'access_ends_on' => 'date',
         ];
     }
 }

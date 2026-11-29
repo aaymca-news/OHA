@@ -2,6 +2,8 @@
 
 use App\Demo\Sandboxes;
 use App\Exceptions\WorkflowRuleBroken;
+use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\RequireHttps;
 use App\Http\Middleware\UseDemoSandbox;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,6 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // sign-in) before the route's own middleware runs.
         $middleware->encryptCookies(except: [Sandboxes::COOKIE]);
         $middleware->append(UseDemoSandbox::class);
+
+        // Every visit over HTTPS on the live site; a deactivated account, or one whose
+        // access has ended, signed out at its next click (decided 29 Nov 2026).
+        $middleware->prepend(RequireHttps::class);
+        $middleware->web(append: [EnsureAccountActive::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A refused workflow action is not an error page: send the person back with the reason.

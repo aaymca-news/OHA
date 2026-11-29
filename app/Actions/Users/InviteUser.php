@@ -27,6 +27,7 @@ final class InviteUser
 
     /**
      * @param  list<int>  $movementIds  movements an AAYMCA user is assigned to assess
+     * @param  string|null  $accessEndsOn  a National General Secretary's or Board Chairperson's last day of access (Y-m-d)
      */
     public function handle(
         User $admin,
@@ -37,6 +38,7 @@ final class InviteUser
         array $movementIds = [],
         ?Movement $chairOf = null,
         bool $confirmReplace = false,
+        ?string $accessEndsOn = null,
     ): User {
         $this->refuseOnDemo();
         $this->ensureAdmin($admin);
@@ -46,7 +48,7 @@ final class InviteUser
             throw new WorkflowRuleBroken("A {$role->label()} belongs to a movement: choose which one.");
         }
 
-        return DB::transaction(function () use ($admin, $name, $email, $role, $title, $movementIds, $chairOf, $confirmReplace): User {
+        return DB::transaction(function () use ($admin, $name, $email, $role, $title, $movementIds, $chairOf, $confirmReplace, $accessEndsOn): User {
             if ($role->isMovementRole()) {
                 $this->vacate($admin, $role, $chairOf, null, $confirmReplace, trim($name));
             }
@@ -59,9 +61,11 @@ final class InviteUser
                 'title' => $title !== null && trim($title) !== '' ? trim($title) : null,
                 'movement_id' => $role->isMovementRole() ? $chairOf->id : null,
                 'active' => true,
+                // Never for AAYMCA staff (decided 29 Nov 2026).
+                'access_ends_on' => $role->isMovementRole() ? $accessEndsOn : null,
             ]);
 
-            Audit::record($admin, 'user.invited', $user, payload: array_filter(['role' => $role->value, 'email' => $user->email, 'movement_id' => $user->movement_id]));
+            Audit::record($admin, 'user.invited', $user, payload: array_filter(['role' => $role->value, 'email' => $user->email, 'movement_id' => $user->movement_id, 'last_day' => $user->access_ends_on?->toDateString()]));
 
             if ($user->isAssessor() && $movementIds !== []) {
                 $user->assignedMovements()->sync($movementIds);

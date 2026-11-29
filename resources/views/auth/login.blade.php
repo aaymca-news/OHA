@@ -19,9 +19,13 @@
             <x-input name="email" label="Email" type="email" autocomplete="username" required autofocus />
             <x-input name="password" label="Password" type="password" autocomplete="current-password" required />
 
-            <label class="flex items-center gap-sm text-[0.875rem]">
-                <input type="checkbox" name="remember" value="1" class="size-4 accent-[#1c1b1f]">
-                Keep me signed in on this device
+            {{-- Never ticked for them (decided 29 Nov 2026): only the person ticks it, on their own computer. --}}
+            <label class="flex items-start gap-sm text-[0.875rem]">
+                <input type="checkbox" name="remember" value="1" class="mt-[3px] size-4 flex-none accent-[#1c1b1f]">
+                <span class="flex flex-col gap-[2px]">
+                    <span>Keep me signed in on this device for 14 days</span>
+                    <span class="text-[0.8125rem] text-on-surface-variant">Only on your own device. Without it, you are signed out after {{ config('oha.sign_in.idle_minutes') }} minutes without activity.</span>
+                </span>
             </label>
 
             <x-button>Sign in</x-button>

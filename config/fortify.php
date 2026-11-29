@@ -143,9 +143,9 @@ return [
     */
 
     // No registration: users are invited by the Administrator. No self-service profile
-    // edits: names and emails are managed in Users & Roles.
+    // edits: names and emails are managed in Users & Roles. No reset link: a forgotten
+    // password is reset with a code emailed to the person (PasswordCodeController, 29 Nov 2026).
     'features' => [
-        Features::resetPasswords(),
         Features::updatePasswords(),
     ],
 

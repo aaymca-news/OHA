@@ -73,6 +73,11 @@
                 <x-callout tone="serious" icon="swap_horiz" x-show="replacing" x-cloak>
                     <p><strong x-text="replacing"></strong> will be replaced: their account is deactivated straight away, and they are told by email that their role has ended. The person you invite gets the invitation to set their password.</p>
                 </x-callout>
+
+                {{-- Their last day of access (decided 29 Nov 2026): never for AAYMCA staff. --}}
+                <x-input name="access_ends_on" type="date" label="Last day of access (optional)" :value="old('access_ends_on')"
+                         :min="now(config('oha.timezone'))->toDateString()" wrap="sm:max-w-[20rem]"
+                         hint="For example their last day in the role. After it, they are signed out and their account is deactivated by itself. Leave empty for no end date." />
             </div>
 
             <x-button class="self-start">Send invitation</x-button>

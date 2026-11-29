@@ -55,8 +55,9 @@ final class DashboardPdf
      * A movement's dashboard: its own figures only, no regional comparison (27 Nov 2026).
      *
      * @param  array<string, mixed>  $d  from DashboardAnalytics::movement()
+     * @param  string|null  $stamp  who downloaded it, and when (DownloadStamp)
      */
-    public function movement(Movement $movement, array $d): string
+    public function movement(Movement $movement, array $d, ?string $stamp = null): string
     {
         $title = $movement->name.' · OHA dashboard';
         $this->pdf = new PdfDocument($title);
@@ -132,15 +133,16 @@ final class DashboardPdf
         $this->table([['Policy', 330, 'left'], ['In place', 169.28, 'left']],
             array_map(fn (array $p) => [$p['label'], $p['ours'] === true ? 'In place' : ($p['ours'] === false ? 'Not yet' : 'Not answered')], $d['policies']));
 
-        return $this->finish($title);
+        return $this->finish($title, $stamp);
     }
 
     /**
      * AAYMCA's dashboard: the region, or one zone.
      *
      * @param  array<string, mixed>  $d  from DashboardAnalytics::region()
+     * @param  string|null  $stamp  who downloaded it, and when (DownloadStamp)
      */
-    public function region(?Zone $zone, array $d): string
+    public function region(?Zone $zone, array $d, ?string $stamp = null): string
     {
         $where = $zone ? $zone->name : 'The region';
         $title = 'AAYMCA · OHA dashboard · '.$where;
@@ -232,7 +234,7 @@ final class DashboardPdf
                 array_map(fn (array $m) => [$m['name'], $m['category'], $m['missed'].' of '.$m['of']], $d['missed']));
         }
 
-        return $this->finish($title);
+        return $this->finish($title, $stamp);
     }
 
     private function masthead(string $name, string $line): void
@@ -513,15 +515,21 @@ final class DashboardPdf
         return $value === null ? '—' : Viz::pct($value, 0);
     }
 
-    /** Every page's footer, then the bytes. */
-    private function finish(string $title): string
+    /** Every page's footer (with who downloaded it, and when: DownloadStamp), then the bytes. */
+    private function finish(string $title, ?string $stamp): string
     {
         $pages = $this->pdf->pageCount();
         for ($i = 0; $i < $pages; $i++) {
             $this->pdf->onPage($i);
-            $this->pdf->line(self::LEFT, 806, self::LEFT + self::WIDTH, 806, 0.5, self::HAIR);
-            $this->pdf->text(self::LEFT, 820, $title.' · AAYMCA', 8, false, self::MUTED);
-            $this->pdf->text(self::LEFT + self::WIDTH, 820, 'Page '.($i + 1).' of '.$pages, 8, false, self::MUTED, 'right');
+            $this->pdf->line(self::LEFT, 798, self::LEFT + self::WIDTH, 798, 0.5, self::HAIR);
+            $this->pdf->text(self::LEFT, 810, $title.' · AAYMCA', 8, false, self::MUTED);
+            $this->pdf->text(self::LEFT + self::WIDTH, 810, 'Page '.($i + 1).' of '.$pages, 8, false, self::MUTED, 'right');
+            if ($stamp !== null) {
+                $this->pdf->text(self::LEFT, 822, $stamp, 8, false, self::MUTED);
+            }
+        }
+        if ($stamp !== null) {
+            $this->pdf->subject($stamp);
         }
 
         return $this->pdf->output();

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Users\ChangeUserRole;
 use App\Actions\Users\DeleteUser;
 use App\Actions\Users\InviteUser;
+use App\Actions\Users\SetAccessEnd;
 use App\Actions\Users\SetUserActive;
+use App\Actions\Users\UnlockUser;
 use App\Actions\Users\UpdateUser;
 use App\Demo\DemoVisitor;
 use App\Demo\Sandboxes;
@@ -14,8 +16,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\InviteUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\Movement;
+use App\Models\SignInCode;
 use App\Models\User;
+use App\Notifications\SignInCodeViewedNotice;
+use App\Support\Audit;
+use App\Support\DateFormats;
 use App\Support\SystemHealth;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +51,19 @@ class UserController extends Controller
                 'seesVisitors' => true,
                 'visitors' => DemoVisitor::query()->orderByDesc('created_at')->paginate(config('oha.per_page'))->withQueryString(),
                 'liveDemos' => Sandboxes::all(),
+                'health' => SystemHealth::check(),
+            ]);
+        }
+
+        // The emailed codes still usable (29 Nov 2026), of the people this Administrator manages.
+        if ($filter === 'codes') {
+            abort_if((bool) config('oha.demo'), 404);
+
+            return view('admin.users.index', [
+                'filter' => $filter,
+                'seesVisitors' => $seesVisitors,
+                'codes' => SignInCode::query()->usable()->with('user.movement')->latest('id')->get()
+                    ->filter(fn (SignInCode $code) => Gate::forUser($request->user())->allows('administer', $code->user))->values(),
                 'health' => SystemHealth::check(),
             ]);
         }
@@ -86,6 +106,7 @@ class UserController extends Controller
             [],
             isset($data['board_movement_id']) ? Movement::query()->findOrFail($data['board_movement_id']) : null,
             ($data['chair_mode'] ?? null) === 'replace' || (bool) ($data['confirm_replace'] ?? false),
+            $data['access_ends_on'] ?? null,
         );
 
         return redirect()->route('admin.users.edit', $user)->with('status', "Invitation sent to {$user->email}.");
@@ -98,7 +119,29 @@ class UserController extends Controller
             'movements' => $this->movements(),
             'roles' => $this->grantable($request->user()),
             'canAdminister' => Gate::forUser($request->user())->allows('administer', $user),
+            'codes' => SignInCode::query()->usable()->where('user_id', $user->id)->with('user.movement')->latest('id')->get(),
         ]);
+    }
+
+    /**
+     * Shows one emailed code to a Technical Administrator or the Super Administrator, to help
+     * someone it did not reach (decided 29 Nov 2026). Their own password first (the route),
+     * every view recorded, and the person emailed that it was viewed.
+     */
+    public function showCode(Request $request, SignInCode $signInCode): RedirectResponse
+    {
+        $target = $signInCode->user;
+        Gate::authorize('administer', $target);
+        $back = $request->query('from') === 'user' ? route('admin.users.edit', $target) : route('admin.users.index', ['show' => 'codes']);
+
+        if (! $signInCode->isUsable()) {
+            return redirect($back)->withErrors(['action' => 'This code no longer works: it was used, it expired, or it was typed wrong too many times. '.$target->name.' can send themselves a new one.']);
+        }
+
+        Audit::record($request->user(), 'auth.code_viewed', $target, payload: ['purpose' => $signInCode->purpose, 'code' => $signInCode->id]);
+        $target->notify(new SignInCodeViewedNotice($request->user()->name, mb_strtolower($signInCode->purposeLabel()), now()));
+
+        return redirect($back)->with('revealed_code', ['id' => $signInCode->id, 'digits' => $signInCode->code]);
     }
 
     public function update(UpdateUserRequest $request, User $user, UpdateUser $update): RedirectResponse
@@ -148,6 +191,26 @@ class UserController extends Controller
         $setActive->handle($request->user(), $user, true);
 
         return back()->with('status', "{$user->name} is active again.");
+    }
+
+    /** A National General Secretary's or Board Chairperson's last day of access; empty clears it. */
+    public function accessEnd(Request $request, User $user, SetAccessEnd $setAccessEnd): RedirectResponse
+    {
+        $data = $request->validate(['access_ends_on' => ['nullable', 'date']]);
+        $lastDay = isset($data['access_ends_on']) ? CarbonImmutable::parse($data['access_ends_on']) : null;
+        $setAccessEnd->handle($request->user(), $user, $lastDay);
+
+        return back()->with('status', $lastDay !== null
+            ? "{$user->name}’s access ends after {$lastDay->format(DateFormats::DAY)}."
+            : "{$user->name}’s access no longer has an end date.");
+    }
+
+    /** Unlocks an account locked after repeated failed sign-ins, before its time is up. */
+    public function unlock(Request $request, User $user, UnlockUser $unlock): RedirectResponse
+    {
+        $unlock->handle($request->user(), $user);
+
+        return back()->with('status', "{$user->name} can sign in again.");
     }
 
     public function resendInvitation(Request $request, User $user, InviteUser $invite): RedirectResponse

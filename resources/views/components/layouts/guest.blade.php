@@ -29,6 +29,8 @@
     </main>
 
     <p class="max-w-[28rem] text-center text-[0.8125rem] font-bold uppercase tracking-wider text-brand-red-ink">{{ __('oha.app.payoff') }}</p>
+    {{-- Privacy and data protection, open to everyone (29 Nov 2026). --}}
+    <a href="{{ route('privacy') }}" class="text-[0.8125rem] font-semibold text-on-surface-variant underline decoration-[#d3d0c9] underline-offset-2 hover:text-on-surface">Privacy and data protection</a>
     </div>
 </body>
 </html>

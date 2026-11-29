@@ -32,7 +32,9 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // 35: five minutes longer than the 30-minute sign-out after inactivity (oha.sign_in), so
+    // the page's own timer always acts first (decided 29 Nov 2026).
+    'lifetime' => (int) env('SESSION_LIFETIME', 35),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
@@ -47,7 +49,8 @@ return [
     |
     */
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    // Encrypted where they are kept (the database), as everything else at rest (29 Nov 2026).
+    'encrypt' => (bool) env('SESSION_ENCRYPT', true),
 
     /*
     |--------------------------------------------------------------------------

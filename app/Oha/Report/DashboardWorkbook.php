@@ -6,6 +6,7 @@ use App\Models\Movement;
 use App\Models\Zone;
 use App\Oha\Profile;
 use App\Queries\DashboardAnalytics;
+use App\Support\DownloadStamp;
 use App\Support\RedFlags;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -24,8 +25,9 @@ final class DashboardWorkbook
      * A movement's dashboard.
      *
      * @param  array<string, mixed>  $d  from DashboardAnalytics::movement()
+     * @param  string|null  $stamp  who downloaded it, and when (DownloadStamp)
      */
-    public function movement(Movement $movement, array $d): string
+    public function movement(Movement $movement, array $d, ?string $stamp = null): string
     {
         $book = $this->book($movement->name.' · OHA dashboard');
         $journey = $d['journey'];
@@ -69,15 +71,16 @@ final class DashboardWorkbook
         $this->sheet($book->createSheet(), 'Policies', ['Policy', 'In place'],
             array_map(fn (array $p) => [$p['label'], $p['ours'] === true ? 'In place' : ($p['ours'] === false ? 'Not yet' : 'Not answered')], $d['policies']));
 
-        return $this->bytes($book);
+        return $this->bytes($book, $stamp);
     }
 
     /**
      * AAYMCA's dashboard: the region, or one zone.
      *
      * @param  array<string, mixed>  $d  from DashboardAnalytics::region()
+     * @param  string|null  $stamp  who downloaded it, and when (DownloadStamp)
      */
-    public function region(?Zone $zone, array $d): string
+    public function region(?Zone $zone, array $d, ?string $stamp = null): string
     {
         $book = $this->book('AAYMCA · OHA dashboard · '.($zone->name ?? 'The region'));
         $areas = $d['shape']['areas'];
@@ -104,7 +107,7 @@ final class DashboardWorkbook
         $this->sheet($book->createSheet(), 'Most missed', ['Point', 'Area', 'Missed by', 'Of'],
             array_map(fn (array $m) => [$m['name'], $m['category'], $m['missed'], $m['of']], $d['missed']));
 
-        return $this->bytes($book);
+        return $this->bytes($book, $stamp);
     }
 
     private function book(string $title): Spreadsheet
@@ -142,8 +145,12 @@ final class DashboardWorkbook
         }
     }
 
-    private function bytes(Spreadsheet $book): string
+    private function bytes(Spreadsheet $book, ?string $stamp): string
     {
+        // Who downloaded it, and when (DownloadStamp, 29 Nov 2026).
+        if ($stamp !== null) {
+            DownloadStamp::onWorkbook($book, $stamp);
+        }
         $book->setActiveSheetIndex(0);
         $path = tempnam(sys_get_temp_dir(), 'dashboard');
         try {

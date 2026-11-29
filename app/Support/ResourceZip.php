@@ -104,8 +104,8 @@ final class ResourceZip
         for ($n = 2; $zip->locateName($unique) !== false; $n++) {
             $unique = preg_replace('/(\.[^.\/]+)?$/', " ({$n})$1", $name, 1);
         }
-        // Read from disk when the ZIP is written, not held in memory.
-        $zip->addFile(Storage::disk($disk)->path($path), (string) $unique);
+        // Unlocked as it is read (files are encrypted on the disk, 29 Nov 2026).
+        $zip->addFromString((string) $unique, Storage::disk($disk)->get($path));
 
         return 1;
     }

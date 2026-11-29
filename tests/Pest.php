@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\KnownDevice;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -77,4 +80,17 @@ function zambiaFormPath(): string
     }
 
     return $path;
+}
+
+/**
+ * A browser this person has signed in on before (App\Support\KnownDevices): there the
+ * password is enough, with no emailed code. Returns the token for its cookie, e.g.
+ * $this->withCookie(KnownDevices::COOKIE, knownDevice($user)).
+ */
+function knownDevice(User $user): string
+{
+    $token = Str::random(64);
+    KnownDevice::query()->create(['user_id' => $user->id, 'token_hash' => hash('sha256', $token), 'label' => 'Chrome on Windows']);
+
+    return $token;
 }

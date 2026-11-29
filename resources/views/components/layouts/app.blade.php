@@ -187,8 +187,22 @@
 
                 <x-flash />
                 {{ $slot }}
+
+                {{-- The foot of every page: privacy and data protection, open to everyone (29 Nov 2026). --}}
+                <footer class="mt-auto pt-md border-t border-[#ebe9e4] flex flex-wrap gap-x-md gap-y-xs text-[0.8125rem] text-on-surface-variant">
+                    <span>&copy; {{ now()->year }} {{ __('oha.app.org') }}</span>
+                    <a href="{{ route('privacy') }}" class="font-semibold text-on-surface underline decoration-[#d3d0c9] underline-offset-2 hover:decoration-on-surface">Privacy and data protection</a>
+                </footer>
             </main>
         </div>
     </div>
+    {{-- Signed out after 30 minutes without activity, unless "Keep me signed in" was ticked. --}}
+    @if (auth()->check() && ! session('oha.kept_signed_in') && ! config('oha.demo'))
+        @include('partials.idle-sign-out')
+    @endif
+    {{-- Just after a password change: "Sign out your other devices?" --}}
+    @if (auth()->check() && session('oha.offer_sign_out_others'))
+        @include('partials.sign-out-others-offer')
+    @endif
 </body>
 </html>

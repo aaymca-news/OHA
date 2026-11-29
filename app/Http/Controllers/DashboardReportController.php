@@ -9,6 +9,7 @@ use App\Oha\Report\DashboardPdf;
 use App\Oha\Report\DashboardWorkbook;
 use App\Queries\DashboardAnalytics;
 use App\Support\Audit;
+use App\Support\DownloadStamp;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -29,7 +30,9 @@ class DashboardReportController extends Controller
         $data = $analytics->region($zone);
         abort_if($data['figures']['assessed'] === 0, 404);
 
-        $content = $format === 'pdf' ? $pdf->region($zone, $data) : $workbook->region($zone, $data);
+        // Who downloaded it, and when, on the file itself (DownloadStamp, 29 Nov 2026).
+        $stamp = DownloadStamp::text($request->user());
+        $content = $format === 'pdf' ? $pdf->region($zone, $data, $stamp) : $workbook->region($zone, $data, $stamp);
         Audit::record($request->user(), 'dashboard.downloaded', $request->user(), payload: ['format' => $format, 'zone' => $zone?->name]);
 
         return $this->download($content, $format, 'AAYMCA - OHA dashboard - '.($zone->name ?? 'All zones'));
@@ -42,7 +45,8 @@ class DashboardReportController extends Controller
         $data = $analytics->movement(MovementStatus::query()->with(['band', 'movement'])->findOrFail($movement->id));
         abort_unless($data['rated'], 404);
 
-        $content = $format === 'pdf' ? $pdf->movement($movement, $data) : $workbook->movement($movement, $data);
+        $stamp = DownloadStamp::text($request->user());
+        $content = $format === 'pdf' ? $pdf->movement($movement, $data, $stamp) : $workbook->movement($movement, $data, $stamp);
         Audit::record($request->user(), 'dashboard.downloaded', $movement, payload: ['format' => $format]);
 
         return $this->download($content, $format, $movement->name.' - OHA dashboard');

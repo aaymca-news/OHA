@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SignInCode;
 use App\Support\Google\GoogleDrive;
 use Illuminate\Support\Facades\Schedule;
 
@@ -12,6 +13,13 @@ use Illuminate\Support\Facades\Schedule;
 // mornings; and the next assessment's reminders (90 and 30 days before, then overdue).
 Schedule::command('oha:follow-up-digest')->weeklyOn(1, '07:00')->timezone('Africa/Nairobi')->withoutOverlapping();
 Schedule::command('oha:remind-reassessment')->dailyAt('07:30')->timezone('Africa/Nairobi')->withoutOverlapping();
+
+// National General Secretaries and Board Chairpersons whose last day of access has passed
+// are deactivated and signed out, just after midnight in Nairobi (decided 29 Nov 2026).
+Schedule::command('oha:end-access')->dailyAt('00:05')->timezone('Africa/Nairobi')->withoutOverlapping();
+
+// Emailed codes are gone a week after they ended (App\Models\SignInCode::prunable).
+Schedule::command('model:prune', ['--model' => [SignInCode::class]])->dailyAt('02:30')->timezone('Africa/Nairobi')->withoutOverlapping();
 
 // The demo site only: the visitors' private copies unused for two weeks are deleted.
 Schedule::command('oha:demo-prune')->dailyAt('03:00')->timezone('Africa/Nairobi')->withoutOverlapping()

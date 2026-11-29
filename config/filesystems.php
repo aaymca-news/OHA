@@ -40,8 +40,9 @@ return [
 
         // OHA forms, reports and ODPs. Private: never served directly, only through
         // the download routes, which check who is asking. Files are never overwritten.
+        // Encrypted on the disk (29 Nov 2026): App\Support\Files\EncryptedLocalAdapter.
         'oha' => [
-            'driver' => 'local',
+            'driver' => 'encrypted-local',
             // Another folder only for a second site on the same machine (a local demo).
             'root' => env('OHA_DISK_ROOT', storage_path('app/private/oha')),
             'visibility' => 'private',

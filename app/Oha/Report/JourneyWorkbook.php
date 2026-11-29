@@ -6,6 +6,7 @@ use App\Exceptions\WorkflowRuleBroken;
 use App\Models\Assessment;
 use App\Oha\EvidenceQuestions;
 use App\Queries\Journeys;
+use App\Support\DownloadStamp;
 use Illuminate\Support\Carbon;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -25,7 +26,7 @@ final class JourneyWorkbook
     public function __construct(private readonly Journeys $journeys) {}
 
     /** The workbook's bytes. */
-    public function build(Assessment $assessment): string
+    public function build(Assessment $assessment, ?string $stamp = null): string
     {
         $steps = $this->journeys->of($assessment);
         if ($steps === []) {
@@ -71,6 +72,10 @@ final class JourneyWorkbook
         }
         $this->sheet($book->createSheet(), 'Evidence gaps', ['Score', 'Question', 'What it is', 'What proves it'], $gaps);
 
+        // Who downloaded it, and when (DownloadStamp, 29 Nov 2026).
+        if ($stamp !== null) {
+            DownloadStamp::onWorkbook($book, $stamp);
+        }
         $book->setActiveSheetIndex(0);
         $path = tempnam(sys_get_temp_dir(), 'journey');
         try {

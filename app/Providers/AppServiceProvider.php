@@ -7,6 +7,7 @@ use App\Demo\DemoShowcaseInbox;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\DateFormats;
+use App\Support\Files\EncryptedLocalAdapter;
 use App\Support\Navigation;
 use App\Support\SystemHealth;
 use Carbon\Carbon;
@@ -15,14 +16,21 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use League\Flysystem\Filesystem as Flysystem;
+use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
+use League\Flysystem\Visibility;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +47,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The platform's file disk, encrypted on the disk (decided 29 Nov 2026).
+        Storage::extend('encrypted-local', function (Application $app, array $config): FilesystemAdapter {
+            $adapter = new EncryptedLocalAdapter(
+                $config['root'],
+                PortableVisibilityConverter::fromArray($config['permissions'] ?? [], $config['directory_visibility'] ?? $config['visibility'] ?? Visibility::PRIVATE),
+                $config['lock'] ?? LOCK_EX,
+            );
+
+            return new FilesystemAdapter(new Flysystem($adapter, Arr::only($config, ['directory_visibility', 'disable_asserts', 'retain_visibility', 'visibility'])), $adapter, $config);
+        });
+
         // Alliance-wide statistics: every AAYMCA user, not the Board Chairpersons.
         Gate::define('viewAllianceStats', fn (User $user) => $user->active && $user->isSecretariat());
 
@@ -94,6 +113,10 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user instanceof User) {
                 Audit::record($event->user, 'auth.signed_in', $event->user, payload: ['remember' => $event->remember]);
+                // "Keep me signed in" ticked: no sign-out after inactivity on this computer (29 Nov 2026).
+                if (app()->bound('session.store') && request()->hasSession()) {
+                    request()->session()->put('oha.kept_signed_in', $event->remember);
+                }
             }
         });
 

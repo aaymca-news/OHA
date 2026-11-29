@@ -30,6 +30,34 @@ return [
     'badge_cache_seconds' => (int) env('OHA_BADGE_CACHE_SECONDS', 60),
 
     /*
+    | Where AAYMCA is: a National General Secretary's or Board Chairperson's last day of
+    | access ends at midnight here.
+    */
+    'timezone' => 'Africa/Nairobi',
+
+    /*
+    | Sign-in protection (decided 29 Nov 2026).
+    |   idle_minutes    signed out after this long without activity, unless "Keep me signed
+    |                   in" was ticked (then up to 14 days: auth.guards.web.remember). The
+    |                   session itself lasts 5 minutes longer, so the page's timer acts first.
+    |   warn_seconds    the warning shown before that sign-out
+    |   lock_after      failed sign-ins within lock_window_minutes that lock the account…
+    |   lock_minutes    …for this long (an Administrator can unlock it sooner)
+    |   code_minutes    an emailed code (new computer or phone, forgotten password) works
+    |                   this long, for code_attempts tries; a new one after resend_seconds
+    */
+    'sign_in' => [
+        'idle_minutes' => (int) env('OHA_IDLE_MINUTES', 30),
+        'warn_seconds' => 120,
+        'lock_after' => 5,
+        'lock_window_minutes' => 15,
+        'lock_minutes' => 15,
+        'code_minutes' => 10,
+        'code_attempts' => 5,
+        'resend_seconds' => 60,
+    ],
+
+    /*
     | Stage 2, ODP follow-up: how many follow-ups a cycle has, after the assessment is closed.
     | 3, as in the ODP template. Their dates are agreed with each movement, not fixed (decided
     | 12 Nov 2026).

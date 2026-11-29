@@ -14,18 +14,21 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GapController;
+use App\Http\Controllers\IdleSessionController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JourneyController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\MyWorkController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordCodeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportDraftController;
 use App\Http\Controllers\ReportFixController;
 use App\Http\Controllers\ResourceRepositoryController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\SignInCodeController;
 use App\Http\Controllers\TimelineController;
 use App\Models\Movement;
 use App\Models\User;
@@ -34,7 +37,10 @@ use Illuminate\Support\Facades\Route;
 // The public front page; anyone signed in goes straight to their dashboard.
 Route::get('/', LandingController::class)->middleware('guest')->name('home');
 
-// Sign-in and password reset routes are registered by Fortify.
+// Privacy and data protection: open to everyone, linked from the foot of every page (29 Nov 2026).
+Route::view('privacy', 'privacy')->name('privacy');
+
+// Signing in and out, and changing a password, are registered by Fortify; the emailed codes are below.
 
 // The demo site only: a visitor's account and their own demo (404 anywhere else, as on
 // live). At most 30 registrations an hour from one address: a workshop room shares one.
@@ -70,10 +76,28 @@ Route::middleware('guest')->group(function () {
 
     Route::get('invitation/{token}', [InvitationController::class, 'show'])->name('invitation.show');
     Route::post('invitation', [InvitationController::class, 'store'])->middleware('throttle:10,1')->name('invitation.store');
+
+    // Signing in on a computer or phone not used before: the code emailed after the password (29 Nov 2026).
+    Route::get('sign-in/code', [SignInCodeController::class, 'show'])->name('sign-in.code');
+    Route::post('sign-in/code', [SignInCodeController::class, 'verify'])->middleware('throttle:10,1')->name('sign-in.code.verify');
+    Route::post('sign-in/code/resend', [SignInCodeController::class, 'resend'])->middleware('throttle:5,1')->name('sign-in.code.resend');
+    Route::post('sign-in/code/cancel', [SignInCodeController::class, 'cancel'])->name('sign-in.code.cancel');
+
+    // A forgotten password: a code by email, then the new password (no link).
+    Route::get('forgot-password', [PasswordCodeController::class, 'request'])->name('password.request');
+    Route::post('forgot-password', [PasswordCodeController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('reset-password', [PasswordCodeController::class, 'form'])->name('password.reset');
+    Route::post('reset-password', [PasswordCodeController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
+    // Signed out after 30 minutes without activity, unless "Keep me signed in" was ticked.
+    Route::get('session/keep-alive', [IdleSessionController::class, 'keepAlive'])->middleware('throttle:30,1')->name('session.keep-alive');
+    Route::post('session/idle-sign-out', [IdleSessionController::class, 'signOut'])->name('session.idle-sign-out');
+
     Route::get('security', [SecurityController::class, 'show'])->name('security.show');
+    // Just after a password change: "Sign out your other devices?" (no password again).
+    Route::post('security/after-password-change', [SecurityController::class, 'signOutOthersAfterChange'])->name('security.after-password-change');
     Route::delete('security/other-sessions', [SecurityController::class, 'signOutOtherSessions'])->name('security.other-sessions');
     Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -215,6 +239,10 @@ Route::middleware('auth')->group(function () {
         Route::put('{user}/role', [UserController::class, 'updateRole'])->name('role');
         Route::post('{user}/deactivate', [UserController::class, 'deactivate'])->name('deactivate');
         Route::post('{user}/reactivate', [UserController::class, 'reactivate'])->name('reactivate');
+        Route::put('{user}/access-end', [UserController::class, 'accessEnd'])->name('access-end');
+        // Showing someone's emailed code, to help when it did not reach them: their own password first (10 minutes).
+        Route::get('codes/{signInCode}', [UserController::class, 'showCode'])->middleware('password.confirm:,600')->name('codes.show');
+        Route::post('{user}/unlock', [UserController::class, 'unlock'])->name('unlock');
         Route::delete('{user}', [UserController::class, 'destroy'])->name('destroy');
         Route::post('{user}/invitation', [UserController::class, 'resendInvitation'])->name('invitation');
     });

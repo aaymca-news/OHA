@@ -1,7 +1,8 @@
 <x-layouts.app :title="$target->name">
     <p class="text-[0.875rem] text-on-surface-variant -mt-sm">
         {{ $target->role->label() }}{{ $target->movement ? ' · '.$target->movement->name : '' }}
-        · @if ($target->isDeleted()) Deleted {{ $target->deleted_at->asDay() }} @elseif (! $target->active) Deactivated @elseif ($target->isInvitationPending()) Invitation pending @else Active @endif
+        · @if ($target->isDeleted()) Deleted {{ $target->deleted_at->asDay() }} @elseif (! $target->active) Deactivated @elseif ($target->isLocked()) Locked @elseif ($target->isInvitationPending()) Invitation pending @else Active @endif
+        @if ($target->access_ends_on && $target->active) · Access ends after {{ $target->access_ends_on->asDay() }} @endif
     </p>
 
     @unless ($canAdminister)
@@ -68,10 +69,65 @@
             </x-card>
         @endcan
 
+        {{-- Last day of access: a National General Secretary or Board Chairperson only (29 Nov 2026). --}}
+        @if ($canAdminister && $target->role->isMovementRole() && $target->active && ! $target->isDeleted())
+            <x-card title="Last day of access" padding="lg">
+                <form method="POST" action="{{ route('admin.users.access-end', $target) }}" class="flex flex-col gap-md">
+                    @csrf
+                    @method('PUT')
+                    <p class="text-[0.875rem] text-on-surface-variant">
+                        @if ($target->access_ends_on)
+                            Their access ends after <strong class="text-on-surface">{{ $target->access_ends_on->asDay() }}</strong>: the next day they are signed out and their account is deactivated by itself.
+                        @else
+                            No end date. If they are leaving, for example resigning in March, set their last day and their access ends by itself after it.
+                        @endif
+                    </p>
+                    <x-input name="access_ends_on" type="date" label="Last day" :value="old('access_ends_on', $target->access_ends_on?->toDateString())"
+                             :min="now(config('oha.timezone'))->toDateString()" wrap="sm:max-w-[16rem]" />
+                    <x-button class="self-start">Save the last day</x-button>
+                </form>
+                @if ($target->access_ends_on)
+                    <form method="POST" action="{{ route('admin.users.access-end', $target) }}" class="mt-sm">
+                        @csrf
+                        @method('PUT')
+                        <x-button variant="link">Remove the end date</x-button>
+                    </form>
+                @endif
+            </x-card>
+        @endif
+
+        {{-- Their emailed codes still usable, to help when one did not reach them (29 Nov 2026). --}}
+        @if ($canAdminister && ! config('oha.demo') && ! $target->isDeleted())
+            <x-card title="Sign-in code" padding="lg" class="lg:col-span-2">
+                <div class="flex flex-col gap-md">
+                    @forelse ($codes as $code)
+                        @include('admin.users._code', ['code' => $code, 'from' => 'user', 'person' => false])
+                    @empty
+                        <p class="text-[0.875rem] text-on-surface-variant">No code is waiting for {{ $target->name }} right now. One shows here for the {{ config('oha.sign_in.code_minutes') }} minutes it works, if they sign in on a new device or forget their password.</p>
+                    @endforelse
+                    @if ($codes->isNotEmpty())
+                        <p class="text-[0.8125rem] text-on-surface-variant">Before sharing a code, make sure it is really them, for example by phone on a number you already have. Showing it asks for your own password, is recorded, and {{ $target->name }} is emailed that you viewed it.</p>
+                    @endif
+                </div>
+            </x-card>
+        @endif
+
         {{-- Account --}}
         @if ($canAdminister)
             <x-card title="Account" padding="lg">
+                @if ($target->isLocked())
+                    {{-- Locked after repeated failed sign-ins (AccountLock): unlock once they have called to say it was them. --}}
+                    <x-callout tone="warning" icon="lock" class="mb-md">
+                        Locked after {{ config('oha.sign_in.lock_after') }} failed sign-ins, for {{ max(1, (int) ceil(now()->diffInSeconds($target->locked_until, true) / 60)) }} more minutes. Unlock it once you know it was them.
+                    </x-callout>
+                @endif
                 <div class="flex flex-wrap gap-sm">
+                    @if ($target->isLocked())
+                        <form method="POST" action="{{ route('admin.users.unlock', $target) }}">
+                            @csrf
+                            <x-button variant="secondary" icon="lock_open">Unlock</x-button>
+                        </form>
+                    @endif
                     @if ($target->isInvitationPending() && $target->active && ! config('oha.demo'))
                         <form method="POST" action="{{ route('admin.users.invitation', $target) }}">
                             @csrf

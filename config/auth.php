@@ -42,6 +42,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Keep me signed in on this computer": 14 days, in minutes (decided 29 Nov 2026).
+            'remember' => 60 * 24 * 14,
         ],
     ],
 

@@ -18,7 +18,7 @@ class UseDemoSandbox
 {
     /** Pages a visitor without a private copy may open. */
     private const OPEN = [
-        '/', 'up', 'demo/showcase',
+        '/', 'up', 'demo/showcase', 'privacy',
         'demo/account/register', 'demo/account/sign-in',
         'demo/account/forgot-password', 'demo/account/reset-password', 'demo/account/reset-password/*',
     ];

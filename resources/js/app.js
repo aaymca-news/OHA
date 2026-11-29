@@ -264,6 +264,95 @@ Alpine.data('layout', () => ({
 }));
 
 /*
+ * Signing out after a time without activity (decided 29 Nov 2026), for whoever did not tick
+ * "Keep me signed in" (resources/views/partials/idle-sign-out.blade.php). Activity in any tab
+ * of the site counts: the time of the last one is shared through the browser's storage.
+ * While the person is active the server's session is kept alive (at most every 4 minutes;
+ * it lasts 5 minutes longer than this timer, so the timer always acts first). Near the end
+ * a warning counts down; at the end the person is signed out and shown the sign-in page.
+ */
+const LAST_ACTIVITY = 'oha.lastActivity';
+Alpine.data('idleSignOut', ({ idleSeconds, warnSeconds, keepAliveUrl, signOutUrl, signInUrl, token }) => ({
+    warning: false,
+    remaining: warnSeconds,
+    local: Date.now(),
+    lastPing: Date.now(),
+    leaving: false,
+
+    init() {
+        this.touch();
+        const active = () => { if (!this.warning) this.touch(); };
+        ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((name) => window.addEventListener(name, active, { passive: true }));
+        let moved = 0;
+        window.addEventListener('mousemove', () => {
+            const now = Date.now();
+            if (now - moved > 15000) { moved = now; active(); }
+        }, { passive: true });
+        this.timer = setInterval(() => this.tick(), 1000);
+    },
+
+    lastActivity() {
+        return Math.max(this.local, Number(store.get(LAST_ACTIVITY)) || 0);
+    },
+
+    touch() {
+        this.local = Date.now();
+        store.set(LAST_ACTIVITY, String(this.local));
+        if (this.local - this.lastPing > 4 * 60 * 1000) this.keepAlive();
+    },
+
+    keepAlive() {
+        this.lastPing = Date.now();
+        fetch(keepAliveUrl, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((response) => { if (response.status === 401 || response.status === 419) this.leave(); })
+            .catch(() => { /* offline for a moment: the next activity tries again */ });
+    },
+
+    tick() {
+        const idle = (Date.now() - this.lastActivity()) / 1000;
+        if (idle >= idleSeconds) {
+            this.signOut();
+        } else if (idle >= idleSeconds - warnSeconds) {
+            if (!this.warning) {
+                this.warning = true;
+                this.$nextTick(() => this.$refs.stay?.focus());
+            }
+            this.remaining = Math.ceil(idleSeconds - idle);
+        } else if (this.warning) {
+            // Active again in another tab.
+            this.warning = false;
+        }
+    },
+
+    get countdown() {
+        const seconds = Math.max(0, this.remaining);
+        return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    },
+
+    stay() {
+        this.warning = false;
+        this.touch();
+        this.keepAlive();
+    },
+
+    async signOut() {
+        if (this.leaving) return;
+        this.leaving = true;
+        clearInterval(this.timer);
+        try {
+            await fetch(signOutUrl, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+        } catch { /* signed out on the server already, or offline: the sign-in page follows either way */ }
+        this.leave();
+    },
+
+    leave() {
+        this.leaving = true;
+        clearInterval(this.timer);
+        window.location.href = signInUrl;
+    },
+}));
+
+/*
  * A box a file is dropped on or chosen in (the OHA form, the report, the ODP). The file
  * dropped is put in the form's own file input, so it is sent like a chosen one; its type
  * and size are checked at once, and anything wrong is said beside the box, not in a

@@ -3,10 +3,10 @@
     <p class="text-[0.875rem] text-on-surface-variant mb-md">
         @if (\App\Demo\Sandboxes::shared())
             The demo of the platform, with every role ready for you. Everyone who registers works in this same demo, so what you do, others see, and the other way round.
-            Sign in again on any computer to carry on.
+            Sign in again on any device to carry on.
         @else
             Your own demo of the platform: every role is ready for you, and what you do, nobody else sees.
-            Your account keeps it, so you can come back to it on any computer.
+            Your account keeps it, so you can come back to it on any device.
         @endif
     </p>
 

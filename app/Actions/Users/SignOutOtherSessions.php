@@ -36,11 +36,30 @@ final class SignOutOtherSessions
             }
         }
 
-        $count = DB::table('sessions')->whereIn('id', $others->all())->delete();
+        return $this->signOut($user, $others->all(), $deviceKey !== null);
+    }
+
+    /**
+     * Every other device, just after a password change ("Sign out your other devices?"):
+     * the person has just proven who they are, so no password again (SignOutOthersOffer).
+     */
+    public function afterPasswordChange(User $user, string $currentSessionId): int
+    {
+        $others = DB::table('sessions')->where('user_id', $user->id)->where('id', '!=', $currentSessionId)->pluck('id');
+
+        return $this->signOut($user, $others->all(), false);
+    }
+
+    /**
+     * @param  list<string>  $sessionIds
+     */
+    private function signOut(User $user, array $sessionIds, bool $oneDevice): int
+    {
+        $count = DB::table('sessions')->whereIn('id', $sessionIds)->delete();
         // A remembered sign-in would otherwise let them straight back in.
         $user->forceFill(['remember_token' => Str::random(60)])->save();
 
-        Audit::record($user, 'auth.signed_out_elsewhere', $user, payload: ['sessions' => $count, 'one_device' => $deviceKey !== null]);
+        Audit::record($user, 'auth.signed_out_elsewhere', $user, payload: ['sessions' => $count, 'one_device' => $oneDevice]);
 
         return $count;
     }

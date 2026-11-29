@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Models\AuditEvent;
+use App\Models\KnownDevice;
 use App\Models\Movement;
 use App\Models\User;
 use App\Notifications\InvitationNotice;
@@ -59,7 +60,9 @@ it('lets the invited person set a password, confirms their email and signs them 
     $invitee = User::query()->where('email', 'aminata.diallo@aaymca.test')->firstOrFail();
     $this->assertAuthenticatedAs($invitee);
     expect($invitee->isInvitationPending())->toBeFalse()
-        ->and(AuditEvent::query()->where('action', 'user.invitation_accepted')->exists())->toBeTrue();
+        ->and(AuditEvent::query()->where('action', 'user.invitation_accepted')->exists())->toBeTrue()
+        // The invitation came to their own inbox: this computer is known, no emailed code asked on it (29 Nov 2026).
+        ->and(KnownDevice::query()->where('user_id', $invitee->id)->exists())->toBeTrue();
 });
 
 it('uses each invitation link only once', function () {

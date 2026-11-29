@@ -5,7 +5,7 @@
     first, so someone who finds a signed-in device cannot shut its owner out. Expects $sessions.
 --}}
 <x-card title="Where you are signed in" padding="lg" class="min-w-0 {{ $class ?? '' }}"
-        :subtitle="'Sign out any device you do not recognise, or no longer use. It can sign in again with your password. You are signed out automatically after '.config('session.lifetime').' minutes without activity.'">
+        :subtitle="'Sign out any device you do not recognise, or no longer use. It can sign in again with your password. You are signed out automatically after '.config('oha.sign_in.idle_minutes').' minutes without activity, unless you chose to stay signed in on that device.'">
     @error('password')
         <p class="text-[0.875rem] text-error" role="alert">{{ $message }}</p>
     @enderror

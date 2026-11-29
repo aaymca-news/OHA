@@ -8,6 +8,7 @@ use App\Oha\Report\JourneyPdf;
 use App\Oha\Report\JourneyWorkbook;
 use App\Queries\BaselinePage;
 use App\Support\Audit;
+use App\Support\DownloadStamp;
 use App\Support\UploadLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,7 +37,8 @@ class BaselineController extends Controller
     public function pdf(Request $request, Assessment $assessment, JourneyPdf $pdf): Response
     {
         Gate::authorize('viewFollowUp', $assessment);
-        $content = $pdf->build($assessment);
+        // Who downloaded it, and when, on the file itself (DownloadStamp, 29 Nov 2026).
+        $content = $pdf->build($assessment, DownloadStamp::text($request->user()));
         Audit::record($request->user(), 'journey.downloaded', $assessment, $assessment, payload: ['format' => 'pdf']);
 
         return response($content, 200, [
@@ -49,7 +51,7 @@ class BaselineController extends Controller
     public function workbook(Request $request, Assessment $assessment, JourneyWorkbook $workbook): Response
     {
         Gate::authorize('viewFollowUp', $assessment);
-        $content = $workbook->build($assessment);
+        $content = $workbook->build($assessment, DownloadStamp::text($request->user()));
         Audit::record($request->user(), 'journey.downloaded', $assessment, $assessment, payload: ['format' => 'xlsx']);
 
         return response($content, 200, [

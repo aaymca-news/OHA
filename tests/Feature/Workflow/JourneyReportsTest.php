@@ -52,8 +52,11 @@ it('downloads the journey as an Excel workbook with the same figures', function 
     $book = IOFactory::load($path);
 
     expect($book->getSheetNames())->toBe(['Scores', 'Categories', 'Changes', 'Evidence gaps'])
-        ->and($book->getSheetByName('Scores')->getHighestRow())->toBe(3)
+        // Two scores, then (a row apart) who downloaded it and when (DownloadStamp, 29 Nov 2026).
+        ->and($book->getSheetByName('Scores')->getHighestRow())->toBe(5)
         ->and($book->getSheetByName('Scores')->getCell('A3')->getValue())->toBe('Follow-up 1 score')
+        ->and($book->getSheetByName('Scores')->getCell('A4')->getValue())->toBeNull()
+        ->and((string) $book->getSheetByName('Scores')->getCell('A5')->getValue())->toStartWith('Downloaded by '.$this->j->assessor->name.' on ')
         ->and((float) $book->getSheetByName('Scores')->getCell('G3')->getValue())->toBe($this->steps[1]['pct'])
         ->and($book->getSheetByName('Changes')->getCell('B2')->getValue())->toBe(str_replace('#2', ' (2nd)', $this->gained['code']))
         ->and($book->getSheetByName('Changes')->getCell('F2')->getValue())->toBe('The board approved it in March.');

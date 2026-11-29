@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Users\AcceptInvitation;
+use App\Support\KnownDevices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,8 @@ class InvitationController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        // The invitation reached their own inbox: this computer is known, no code asked here (29 Nov 2026).
+        KnownDevices::remember($user, $request, announce: false);
 
         return redirect()->route('dashboard')->with('status', 'Welcome. Your password is set.');
     }
