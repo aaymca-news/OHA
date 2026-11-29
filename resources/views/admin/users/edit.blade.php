@@ -1,7 +1,7 @@
 <x-layouts.app :title="$target->name">
     <p class="text-[0.875rem] text-on-surface-variant -mt-sm">
         {{ $target->role->label() }}{{ $target->movement ? ' · '.$target->movement->name : '' }}
-        · @if ($target->isDeleted()) Deleted {{ $target->deleted_at->asDay() }} @elseif (! $target->active) Deactivated @elseif ($target->isLocked()) Locked @elseif ($target->isInvitationPending()) Invitation pending @else Active @endif
+        · @if ($target->isDeleted()) Deleted {{ $target->deleted_at->asDay() }} @elseif (! $target->active) Deactivated @elseif ($target->isSuspended()) Paused: yearly review not answered @elseif ($target->isLocked()) Locked @elseif ($target->isInvitationPending()) Invitation pending @else Active @endif
         @if ($target->access_ends_on && $target->active) · Access ends after {{ $target->access_ends_on->asDay() }} @endif
     </p>
 
@@ -68,6 +68,33 @@
                 <p class="text-[0.875rem] text-on-surface-variant">{{ Gate::inspect('changeRole', $target)->message() }}</p>
             </x-card>
         @endcan
+
+        {{-- The yearly access review: a National General Secretary or Board Chairperson only (29 Nov 2026). --}}
+        @if ($canAdminister && $target->role->isMovementRole() && $target->active && ! $target->isDeleted())
+            @php($dueOn = $target->accessReviewDueOn())
+            @php($isDue = $dueOn !== null && $dueOn->lte(now(config('oha.timezone'))->startOfDay()))
+            <x-card title="Yearly access review" padding="lg">
+                <div class="flex flex-col gap-md">
+                    @if ($target->isSuspended())
+                        <x-callout tone="critical" icon="pause_circle">
+                            Sign-in paused on {{ $target->access_suspended_at->asDay() }}: this year’s review was not answered within {{ \App\Support\AccessReview::GRACE_DAYS }} days. If they are still in the role, confirm them to restore it. If they have left, deactivate the account.
+                        </x-callout>
+                    @elseif ($isDue)
+                        <x-callout tone="warning" icon="event_busy">
+                            Due since {{ $dueOn->asDay() }}. Confirm they are still in the role before {{ $dueOn->copy()->addDays(\App\Support\AccessReview::GRACE_DAYS)->asDay() }}, or their sign-in is paused then.
+                        </x-callout>
+                    @endif
+                    <p class="text-[0.875rem] text-on-surface-variant">
+                        {{ $target->access_reviewed_at ? 'Last confirmed '.$target->access_reviewed_at->asDay().'.' : 'Not confirmed yet: counted from when they joined.' }}
+                        @unless ($isDue || $target->isSuspended()) Next review due {{ $dueOn?->asDay() }}. @endunless
+                    </p>
+                    <form method="POST" action="{{ route('admin.users.access-review', $target) }}">
+                        @csrf
+                        <x-button :variant="$isDue || $target->isSuspended() ? 'primary' : 'secondary'" icon="verified_user">Still in role</x-button>
+                    </form>
+                </div>
+            </x-card>
+        @endif
 
         {{-- Last day of access: a National General Secretary or Board Chairperson only (29 Nov 2026). --}}
         @if ($canAdminister && $target->role->isMovementRole() && $target->active && ! $target->isDeleted())

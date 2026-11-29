@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\AccessReview;
 use App\Support\DateFormats;
 use Closure;
 use Illuminate\Http\Request;
@@ -20,13 +21,15 @@ class EnsureAccountActive
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if (! $user instanceof User || ($user->active && ! $user->isDeleted() && ! $user->accessHasEnded())) {
+        if (! $user instanceof User || ($user->active && ! $user->isDeleted() && ! $user->accessHasEnded() && ! $user->isSuspended())) {
             return $next($request);
         }
 
-        $message = $user->accessHasEnded()
-            ? 'Your access to the platform ended on '.$user->access_ends_on?->format(DateFormats::DAY).'. If this is a mistake, ask a Technical Administrator at AAYMCA.'
-            : 'Your account is no longer active, so you have been signed out. If this is a mistake, ask a Technical Administrator at AAYMCA.';
+        $message = match (true) {
+            $user->accessHasEnded() => 'Your access to the platform ended on '.$user->access_ends_on?->format(DateFormats::DAY).'. If this is a mistake, ask a Technical Administrator at AAYMCA.',
+            $user->active && $user->isSuspended() => AccessReview::SUSPENDED_MESSAGE,
+            default => 'Your account is no longer active, so you have been signed out. If this is a mistake, ask a Technical Administrator at AAYMCA.',
+        };
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();

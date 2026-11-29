@@ -18,6 +18,14 @@ Schedule::command('oha:remind-reassessment')->dailyAt('07:30')->timezone('Africa
 // are deactivated and signed out, just after midnight in Nairobi (decided 29 Nov 2026).
 Schedule::command('oha:end-access')->dailyAt('00:05')->timezone('Africa/Nairobi')->withoutOverlapping();
 
+// The nightly backup on the server, kept 7 days (decided 29 Nov 2026), where OHA_BACKUPS=true.
+Schedule::command('oha:backup')->dailyAt('02:00')->timezone('Africa/Nairobi')->withoutOverlapping()
+    ->when(fn () => (bool) config('oha.backups.enabled'));
+
+// The yearly access review of National General Secretaries and Board Chairpersons: reminders,
+// and pausing the sign-in of those not confirmed within 30 days (decided 29 Nov 2026).
+Schedule::command('oha:access-review')->dailyAt('06:15')->timezone('Africa/Nairobi')->withoutOverlapping();
+
 // Emailed codes are gone a week after they ended (App\Models\SignInCode::prunable).
 Schedule::command('model:prune', ['--model' => [SignInCode::class]])->dailyAt('02:30')->timezone('Africa/Nairobi')->withoutOverlapping();
 

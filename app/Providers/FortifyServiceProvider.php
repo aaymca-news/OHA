@@ -9,6 +9,7 @@ use App\Demo\Sandboxes;
 use App\Enums\Role;
 use App\Http\Responses\LogoutResponse;
 use App\Models\User;
+use App\Support\AccessReview;
 use App\Support\AccountLock;
 use App\Support\Audit;
 use App\Support\DateFormats;
@@ -74,6 +75,11 @@ class FortifyServiceProvider extends ServiceProvider
             // A National General Secretary's or Board Chairperson's last day of access has passed.
             if ($user->accessHasEnded()) {
                 throw ValidationException::withMessages([Fortify::username() => 'Your access to the platform ended on '.$user->access_ends_on?->format(DateFormats::DAY).'. If this is a mistake, ask a Technical Administrator at AAYMCA.']);
+            }
+
+            // Paused: the yearly access review was not answered in time (29 Nov 2026).
+            if ($user->isSuspended()) {
+                throw ValidationException::withMessages([Fortify::username() => AccessReview::SUSPENDED_MESSAGE]);
             }
 
             AccountLock::clear($user);

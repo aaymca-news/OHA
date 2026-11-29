@@ -2,8 +2,10 @@
 
 namespace App\Demo;
 
+use App\Support\KnownDevices;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Notifiable;
 
 /**
@@ -16,6 +18,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string $name
  * @property string $email
  * @property string|null $sandbox_key
+ * @property list<string>|null $known_devices SHA-256 of each device token confirmed with an emailed code
  */
 class DemoVisitor extends Authenticatable
 {
@@ -35,7 +38,26 @@ class DemoVisitor extends Authenticatable
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return ['password' => 'hashed', 'known_devices' => 'array'];
+    }
+
+    /**
+     * Whether this browser is one the visitor confirmed with an emailed code (or registered
+     * or chose a new password on), as on the live site (decided 29 Nov 2026).
+     */
+    public function knowsDevice(Request $request): bool
+    {
+        $token = $request->cookie(KnownDevices::COOKIE);
+
+        return is_string($token) && $token !== '' && in_array(hash('sha256', $token), $this->known_devices ?? [], true);
+    }
+
+    /** Remembers this browser for the visitor (at most their 20 latest devices). */
+    public function rememberDevice(Request $request): void
+    {
+        $hash = hash('sha256', KnownDevices::token($request));
+        $devices = array_values(array_diff($this->known_devices ?? [], [$hash]));
+        $this->forceFill(['known_devices' => array_slice([...$devices, $hash], -20)])->save();
     }
 
     /** The visitor whose demo this is, if any. */

@@ -19,6 +19,7 @@ use App\Models\Movement;
 use App\Models\SignInCode;
 use App\Models\User;
 use App\Notifications\SignInCodeViewedNotice;
+use App\Support\AccessReview;
 use App\Support\Audit;
 use App\Support\DateFormats;
 use App\Support\SystemHealth;
@@ -82,6 +83,8 @@ class UserController extends Controller
             'filter' => $filter,
             'seesVisitors' => $seesVisitors,
             'health' => SystemHealth::check(),
+            // Yearly access reviews due or overdue, and sign-ins paused (29 Nov 2026).
+            'reviewsDue' => $filter === 'boards' ? AccessReview::due()->count() : 0,
         ]);
     }
 
@@ -203,6 +206,22 @@ class UserController extends Controller
         return back()->with('status', $lastDay !== null
             ? "{$user->name}’s access ends after {$lastDay->format(DateFormats::DAY)}."
             : "{$user->name}’s access no longer has an end date.");
+    }
+
+    /**
+     * The yearly access review (29 Nov 2026): "Still in role" confirms a National General
+     * Secretary or Board Chairperson for another year, and restores a paused sign-in.
+     */
+    public function confirmAccess(Request $request, User $user): RedirectResponse
+    {
+        Gate::authorize('administer', $user);
+        abort_unless($user->role->isMovementRole(), 404);
+        $wasSuspended = $user->isSuspended();
+        AccessReview::confirm($request->user(), $user);
+
+        return back()->with('status', $wasSuspended
+            ? "{$user->name} is confirmed, and can sign in again."
+            : "{$user->name} is confirmed for another year.");
     }
 
     /** Unlocks an account locked after repeated failed sign-ins, before its time is up. */

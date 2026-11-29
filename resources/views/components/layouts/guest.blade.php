@@ -32,5 +32,9 @@
     {{-- Privacy and data protection, open to everyone (29 Nov 2026). --}}
     <a href="{{ route('privacy') }}" class="text-[0.8125rem] font-semibold text-on-surface-variant underline decoration-[#d3d0c9] underline-offset-2 hover:text-on-surface">Privacy and data protection</a>
     </div>
+    {{-- The demo site: a visitor in their demo ("Choose who to be") is signed out of it after 30 minutes without activity. --}}
+    @if (\App\Http\Controllers\IdleSessionController::demoVisitor())
+        @include('partials.idle-sign-out')
+    @endif
 </body>
 </html>

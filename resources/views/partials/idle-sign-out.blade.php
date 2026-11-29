@@ -2,7 +2,7 @@
     Signing out after 30 minutes without activity (decided 29 Nov 2026), for whoever did not
     tick "Keep me signed in". Two minutes before, a warning with a countdown; then the
     sign-in page. Activity in any tab of the site counts. Timer: idleSignOut in app.js.
-    Not on the demo site yet (its visitors choose who to be; it follows later).
+    On the demo site too (29 Nov 2026): a visitor is signed out of their demo, to its front page.
 --}}
 @php
     $idle = (int) config('oha.sign_in.idle_minutes');
@@ -11,7 +11,8 @@
         'warnSeconds' => (int) config('oha.sign_in.warn_seconds'),
         'keepAliveUrl' => route('session.keep-alive'),
         'signOutUrl' => route('session.idle-sign-out'),
-        'signInUrl' => route('login'),
+        // A demo visitor goes back to the demo's front page, signed out of their demo.
+        'signInUrl' => \App\Http\Controllers\IdleSessionController::demoVisitor() ? route('home') : route('login'),
         'token' => csrf_token(),
     ];
 @endphp

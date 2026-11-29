@@ -40,6 +40,11 @@ Route::get('/', LandingController::class)->middleware('guest')->name('home');
 // Privacy and data protection: open to everyone, linked from the foot of every page (29 Nov 2026).
 Route::view('privacy', 'privacy')->name('privacy');
 
+// Signed out after 30 minutes without activity, unless "Keep me signed in" was ticked. Not
+// only for the signed in: a demo visitor on "Choose who to be" is signed out of their demo too.
+Route::get('session/keep-alive', [IdleSessionController::class, 'keepAlive'])->middleware('throttle:30,1')->name('session.keep-alive');
+Route::post('session/idle-sign-out', [IdleSessionController::class, 'signOut'])->name('session.idle-sign-out');
+
 // Signing in and out, and changing a password, are registered by Fortify; the emailed codes are below.
 
 // The demo site only: a visitor's account and their own demo (404 anywhere else, as on
@@ -49,6 +54,11 @@ Route::prefix('demo/account')->name('demo.')->controller(DemoAccountController::
     Route::post('register', 'store')->middleware('throttle:30,60')->name('register.store');
     Route::get('sign-in', 'showSignIn')->name('sign-in.show');
     Route::post('sign-in', 'signIn')->middleware('throttle:10,1')->name('sign-in.store');
+    // On a device not used before: the code emailed after the password (29 Nov 2026).
+    Route::get('sign-in/code', 'showCode')->name('sign-in.code');
+    Route::post('sign-in/code', 'verifyCode')->middleware('throttle:10,1')->name('sign-in.code.verify');
+    Route::post('sign-in/code/resend', 'resendCode')->middleware('throttle:5,1')->name('sign-in.code.resend');
+    Route::post('sign-in/code/cancel', 'cancelCode')->name('sign-in.code.cancel');
     Route::post('sign-out', 'signOut')->name('sign-out');
     Route::post('choose', 'choose')->name('choose');
     Route::post('start-over', 'startOver')->middleware('throttle:30,60')->name('start-over');
@@ -91,9 +101,6 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    // Signed out after 30 minutes without activity, unless "Keep me signed in" was ticked.
-    Route::get('session/keep-alive', [IdleSessionController::class, 'keepAlive'])->middleware('throttle:30,1')->name('session.keep-alive');
-    Route::post('session/idle-sign-out', [IdleSessionController::class, 'signOut'])->name('session.idle-sign-out');
 
     Route::get('security', [SecurityController::class, 'show'])->name('security.show');
     // Just after a password change: "Sign out your other devices?" (no password again).
@@ -243,6 +250,7 @@ Route::middleware('auth')->group(function () {
         // Showing someone's emailed code, to help when it did not reach them: their own password first (10 minutes).
         Route::get('codes/{signInCode}', [UserController::class, 'showCode'])->middleware('password.confirm:,600')->name('codes.show');
         Route::post('{user}/unlock', [UserController::class, 'unlock'])->name('unlock');
+        Route::post('{user}/access-review', [UserController::class, 'confirmAccess'])->name('access-review');
         Route::delete('{user}', [UserController::class, 'destroy'])->name('destroy');
         Route::post('{user}/invitation', [UserController::class, 'resendInvitation'])->name('invitation');
     });

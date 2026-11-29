@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\SignInCode;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Symfony\Component\Mime\Email;
 
 /**
  * The 6-digit code, to the person's own email (App\Support\SignInCodes): to sign in on a
@@ -13,6 +14,9 @@ use Illuminate\Notifications\Notification;
  */
 class SignInCodeNotice extends Notification
 {
+    /** Marks the email as a sign-in code, which the demo site lets through (DemoMail). */
+    public const HEADER = 'X-OHA-Sign-In-Code';
+
     public function __construct(public string $digits, public string $purpose, public int $minutes) {}
 
     /**
@@ -29,6 +33,7 @@ class SignInCodeNotice extends Notification
         $spaced = substr($this->digits, 0, 3).' '.substr($this->digits, 3);
 
         return (new MailMessage)
+            ->withSymfonyMessage(fn (Email $message) => $message->getHeaders()->addTextHeader(self::HEADER, '1'))
             ->subject(($forPassword ? 'Your code to choose a new password: ' : 'Your sign-in code: ').$spaced)
             ->greeting('Dear '.(strtok(trim((string) ($notifiable->name ?? '')), ' ') ?: 'colleague').',')
             ->line($forPassword

@@ -30,6 +30,23 @@ return [
     'badge_cache_seconds' => (int) env('OHA_BADGE_CACHE_SECONDS', 60),
 
     /*
+    | The nightly backup on the server (decided 29 Nov 2026; an off-site copy comes later):
+    | the database and the stored files, kept for keep_days in dir (outside the site's own
+    | folder), each run's result in a small status file the Administrators' banner reads.
+    | Off unless OHA_BACKUPS=true (the live site and the demo set it). pg_dump is PostgreSQL's
+    | own dump tool: its full path where it is not on the PATH.
+    */
+    'backups' => [
+        'enabled' => (bool) env('OHA_BACKUPS', false),
+        'dir' => env('OHA_BACKUP_DIR', dirname(base_path()).DIRECTORY_SEPARATOR.'backups'),
+        'name' => env('OHA_BACKUP_NAME', basename(base_path())),
+        'keep_days' => (int) env('OHA_BACKUP_KEEP_DAYS', 7),
+        // The folder of stored files to archive, inside the site's own folder.
+        'files' => env('OHA_BACKUP_FILES', 'storage/app/private'),
+        'pg_dump' => env('OHA_PG_DUMP', 'pg_dump'),
+    ],
+
+    /*
     | Where AAYMCA is: a National General Secretary's or Board Chairperson's last day of
     | access ends at midnight here.
     */

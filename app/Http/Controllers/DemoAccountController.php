@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Demo\DemoVisitor;
+use App\Demo\DemoVisitorCodes;
 use App\Demo\Sandboxes;
 use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +24,9 @@ use Illuminate\View\View;
  */
 class DemoAccountController extends Controller
 {
+    /** The visitor whose password was right, waiting for their emailed code. */
+    private const PENDING = 'oha.demo_pending_sign_in';
+
     public function create(): View
     {
         $this->demoOnly();
@@ -41,6 +45,8 @@ class DemoAccountController extends Controller
         ], ['email.unique' => 'That email already has a demo account: sign in instead.']);
 
         $visitor = DemoVisitor::query()->create($data);
+        // Registered on this device: no code is asked here.
+        $visitor->rememberDevice($request);
 
         return $this->enter($visitor, 'Your demo is ready. Choose who to be.');
     }
@@ -62,7 +68,92 @@ class DemoAccountController extends Controller
             return back()->withErrors(['email' => 'That email and password do not match a demo account.'])->onlyInput('email');
         }
 
+        // On a device not used before, a code by email first, as on the live site (29 Nov 2026).
+        if (! $visitor->knowsDevice($request)) {
+            $request->session()->put(self::PENDING, ['visitor_id' => $visitor->id, 'until' => now()->addMinutes(15)->getTimestamp(), 'sent' => DemoVisitorCodes::issue($visitor)]);
+
+            return redirect()->route('demo.sign-in.code');
+        }
+
         return $this->enter($visitor, 'Welcome back to your demo. Choose who to be.');
+    }
+
+    /** The code page, after the right password on a device not used before. */
+    public function showCode(Request $request): View|RedirectResponse
+    {
+        $this->demoOnly();
+        $visitor = $this->pendingVisitor($request);
+        if ($visitor === null) {
+            return $this->restartSignIn($request);
+        }
+        [$name, $domain] = array_pad(explode('@', $visitor->email, 2), 2, '');
+
+        return view('auth.sign-in-code', [
+            'email' => mb_substr($name, 0, 1).'•••@'.$domain,
+            'failed' => ! ($request->session()->get(self::PENDING)['sent'] ?? true),
+            'minutes' => (int) config('oha.sign_in.code_minutes'),
+            'routes' => ['verify' => 'demo.sign-in.code.verify', 'resend' => 'demo.sign-in.code.resend', 'cancel' => 'demo.sign-in.code.cancel'],
+            'helper' => 'the demo’s Super Administrator',
+        ]);
+    }
+
+    public function verifyCode(Request $request): RedirectResponse
+    {
+        $this->demoOnly();
+        $request->validate(['code' => ['required', 'string', 'max:20']], ['code.required' => 'Type the 6-digit code from the email.']);
+        $visitor = $this->pendingVisitor($request);
+        if ($visitor === null) {
+            return $this->restartSignIn($request);
+        }
+        if (! DemoVisitorCodes::check($visitor, (string) $request->input('code'))) {
+            return back()->withErrors(['code' => DemoVisitorCodes::refusal($visitor)]);
+        }
+
+        $request->session()->forget(self::PENDING);
+        $visitor->rememberDevice($request);
+
+        return $this->enter($visitor, 'Welcome back to your demo. Choose who to be.');
+    }
+
+    public function resendCode(Request $request): RedirectResponse
+    {
+        $this->demoOnly();
+        $visitor = $this->pendingVisitor($request);
+        if ($visitor === null) {
+            return $this->restartSignIn($request);
+        }
+        if (! DemoVisitorCodes::canResend($visitor)) {
+            return back()->withErrors(['code' => 'A code was sent less than a minute ago. Wait a moment, then send a new one.']);
+        }
+        $sent = DemoVisitorCodes::issue($visitor);
+        $request->session()->put(self::PENDING.'.sent', $sent);
+
+        return back()->with('status', $sent ? 'A new code is on its way. Only the newest code works.' : null);
+    }
+
+    public function cancelCode(Request $request): RedirectResponse
+    {
+        $this->demoOnly();
+        $request->session()->forget(self::PENDING);
+
+        return redirect()->route('demo.sign-in.show');
+    }
+
+    /** The visitor whose password was right, while the code page still waits (15 minutes). */
+    private function pendingVisitor(Request $request): ?DemoVisitor
+    {
+        $pending = $request->session()->get(self::PENDING);
+
+        return is_array($pending) && ($pending['until'] ?? 0) >= now()->getTimestamp()
+            ? DemoVisitor::query()->find($pending['visitor_id'] ?? null)
+            : null;
+    }
+
+    private function restartSignIn(Request $request): RedirectResponse
+    {
+        $request->session()->forget(self::PENDING);
+
+        return redirect()->route('demo.sign-in.show')->withErrors(['email' => 'Please sign in again: the code page waits 15 minutes at most.']);
     }
 
     /** Signs out of the demo on this browser (and out of whoever they were being). */
@@ -177,6 +268,8 @@ class DemoAccountController extends Controller
         }
 
         $visitor = DemoVisitor::query()->email($data['email'])->firstOrFail();
+        // The link reached their own inbox: this device is known, no code asked here.
+        $visitor->rememberDevice($request);
 
         return $this->enter($visitor, 'Your new password is saved. Choose who to be.');
     }

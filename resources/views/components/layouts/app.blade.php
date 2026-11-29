@@ -197,7 +197,7 @@
         </div>
     </div>
     {{-- Signed out after 30 minutes without activity, unless "Keep me signed in" was ticked. --}}
-    @if (auth()->check() && ! session('oha.kept_signed_in') && ! config('oha.demo'))
+    @if (auth()->check() && ! session('oha.kept_signed_in'))
         @include('partials.idle-sign-out')
     @endif
     {{-- Just after a password change: "Sign out your other devices?" --}}

@@ -104,7 +104,7 @@ class PasswordCodeController extends Controller
     {
         $user = User::query()->where('email', $email)->whereNull('deleted_at')->first();
 
-        return $user !== null && $user->active && ! $user->accessHasEnded() ? $user : null;
+        return $user !== null && $user->active && ! $user->accessHasEnded() && ! $user->isSuspended() ? $user : null;
     }
 
     private function pendingEmail(Request $request): ?string

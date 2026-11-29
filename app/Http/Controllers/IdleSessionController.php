@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Demo\Sandboxes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,16 @@ class IdleSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->noContent();
+        // The demo site: a visitor is signed out of their demo too, not only of whoever they
+        // were being; the showcase's Super Administrator stays in the showcase, signed out.
+        return self::demoVisitor()
+            ? response()->noContent()->withCookie(cookie()->forget(Sandboxes::COOKIE))
+            : response()->noContent();
+    }
+
+    /** A demo visitor in their demo (not the showcase): the 30 minutes sign them out of it. */
+    public static function demoVisitor(): bool
+    {
+        return Sandboxes::enabled() && Sandboxes::current() !== null && ! Sandboxes::showcase();
     }
 }

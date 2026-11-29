@@ -1,8 +1,13 @@
 {{--
     The second step of signing in on a device not used before (decided 29 Nov 2026):
     the 6-digit code emailed to the person. Expects $email (masked), $failed (the email could
-    not be sent) and $minutes.
+    not be sent) and $minutes. The demo site's visitors use it too, with their own $routes
+    (verify, resend, cancel) and $helper (who to ask).
 --}}
+@php
+    $routes = ($routes ?? []) + ['verify' => 'sign-in.code.verify', 'resend' => 'sign-in.code.resend', 'cancel' => 'sign-in.code.cancel'];
+    $helper ??= 'a Technical Administrator at AAYMCA';
+@endphp
 <x-layouts.guest title="Check your email">
     <div class="flex flex-col gap-md">
         <p class="text-[0.9375rem] text-on-surface-variant">
@@ -12,11 +17,11 @@
 
         @if ($failed)
             <x-callout tone="warning">
-                We could not send the email just now. Try “Send a new code” in a minute. If it still does not come, ask a Technical Administrator at AAYMCA to help you.
+                We could not send the email just now. Try “Send a new code” in a minute. If it still does not come, ask {{ $helper }} to help you.
             </x-callout>
         @endif
 
-        <form method="POST" action="{{ route('sign-in.code.verify') }}" class="flex flex-col gap-md">
+        <form method="POST" action="{{ route($routes['verify']) }}" class="flex flex-col gap-md">
             @csrf
             <x-input name="code" label="Code from the email" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
                      placeholder="123456" required autofocus class="tracking-[0.3em] text-[1.25rem] font-semibold" />
@@ -24,11 +29,11 @@
         </form>
 
         <div class="flex flex-wrap items-center gap-x-md gap-y-sm text-[0.875rem]">
-            <form method="POST" action="{{ route('sign-in.code.resend') }}" class="flex">
+            <form method="POST" action="{{ route($routes['resend']) }}" class="flex">
                 @csrf
                 <x-button variant="link" icon="refresh">Send a new code</x-button>
             </form>
-            <form method="POST" action="{{ route('sign-in.code.cancel') }}" class="flex">
+            <form method="POST" action="{{ route($routes['cancel']) }}" class="flex">
                 @csrf
                 <x-button variant="link" icon="arrow_back">Back to sign in</x-button>
             </form>

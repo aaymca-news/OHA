@@ -97,6 +97,11 @@
         </x-table>
         <x-pagination :paginator="$visitors" />
     @else
+        @if (($reviewsDue ?? 0) > 0)
+            <x-callout tone="warning" icon="event_busy">
+                {{ $reviewsDue === 1 ? '1 person is' : $reviewsDue.' people are' }} due the yearly access review (marked “Review due” or “Paused” below). Open each one and choose “Still in role”, or deactivate the account if they have left.
+            </x-callout>
+        @endif
         {{-- Everyone in the chosen group, one row each (design standard of 10 Nov 2026). --}}
         <x-panel flush>
             @if ($users->isEmpty())
@@ -105,7 +110,7 @@
                 <ul class="flex flex-col">
                     @foreach ($users as $u)
                         {{-- One-line @php only in this file: Blade misreads a @php block after a one-line @php(…). --}}
-                        @php([$tone, $state] = ! $u->active ? ['neutral', 'Deactivated'] : ($u->isLocked() ? ['warning', 'Locked'] : ($u->isInvitationPending() ? ['info', 'Invitation pending'] : ['good', 'Active'])))
+                        @php([$tone, $state] = match (true) { ! $u->active => ['neutral', 'Deactivated'], $u->isSuspended() => ['critical', 'Paused'], $u->isLocked() => ['warning', 'Locked'], ($u->accessReviewDueOn()?->lte(now(config('oha.timezone'))->startOfDay()) ?? false) => ['warning', 'Review due'], $u->isInvitationPending() => ['info', 'Invitation pending'], default => ['good', 'Active'] })
                         <li @class(['flex flex-wrap items-center gap-x-md gap-y-sm px-lg py-md border-t border-[#f2f1ec] first:border-0 hover:bg-[#fafaf8]', 'opacity-70' => ! $u->active])>
                             <x-avatar :user="$u" />
                             <div class="flex-[999_1_14rem] min-w-0 flex flex-col gap-[2px]">

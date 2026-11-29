@@ -87,7 +87,7 @@ class SignInCodeController extends Controller
         }
         $user = User::query()->find($pending['user_id'] ?? null);
 
-        return $user !== null && $user->active && ! $user->isLocked() && ! $user->accessHasEnded() ? $user : null;
+        return $user !== null && $user->active && ! $user->isLocked() && ! $user->accessHasEnded() && ! $user->isSuspended() ? $user : null;
     }
 
     private function restart(Request $request): RedirectResponse

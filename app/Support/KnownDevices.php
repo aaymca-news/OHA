@@ -40,12 +40,7 @@ final class KnownDevices
      */
     public static function remember(User $user, Request $request, bool $announce = true): void
     {
-        $token = $request->cookie(self::COOKIE);
-        if (! is_string($token) || strlen($token) < 40) {
-            $token = Str::random(64);
-        }
-        // Set again each time, so it keeps its full 400 days.
-        Cookie::queue(self::COOKIE, $token, self::COOKIE_MINUTES);
+        $token = self::token($request);
 
         $device = KnownDevice::query()->firstOrNew(['user_id' => $user->id, 'token_hash' => hash('sha256', $token)]);
         $new = ! $device->exists;
@@ -57,6 +52,21 @@ final class KnownDevices
                 $user->notify(new NewDeviceSignInNotice($device->label, (string) $request->ip(), now()));
             }
         }
+    }
+
+    /**
+     * This browser's device token, made if it has none; the cookie is set again each time,
+     * so it keeps its full 400 days. The demo's visitors use the same (DemoVisitor).
+     */
+    public static function token(Request $request): string
+    {
+        $token = $request->cookie(self::COOKIE);
+        if (! is_string($token) || strlen($token) < 40) {
+            $token = Str::random(64);
+        }
+        Cookie::queue(self::COOKIE, $token, self::COOKIE_MINUTES);
+
+        return $token;
     }
 
     /** Every device but this one is forgotten: each will need an emailed code again. */

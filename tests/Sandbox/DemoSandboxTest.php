@@ -15,10 +15,12 @@ use App\Models\Assessment;
 use App\Models\Baseline;
 use App\Models\BoardSignature;
 use App\Models\FollowUpWindow;
+use App\Models\KnownDevice;
 use App\Models\Movement;
 use App\Models\User;
 use App\Oha\Rescoring;
 use App\Oha\ScoreGaps;
+use App\Support\KnownDevices;
 use Carbon\Carbon;
 use Database\Seeders\DemoSeeder;
 use Database\Seeders\DemoStorySeeder;
@@ -28,6 +30,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Symfony\Component\Mime\Email;
 
 /*
  * The demo site: each visitor registers and gets a demo of their own (their own schema
@@ -51,7 +54,30 @@ beforeEach(function () {
     $this->seed(DemoSeeder::class);
     File::deleteDirectory((string) config('oha.demo_showcase_folder'));
     config(['filesystems.disks.oha.root' => config('oha.demo_showcase_folder')]);
+    // Each test is one browser: the device a visitor registers on, and the Super Administrator's
+    // (makeSuperAdmin), so no emailed code is asked except where a test says another device.
+    $this->withCookie(KnownDevices::COOKIE, demoBrowser());
 });
+
+/**
+ * The newest sign-in code emailed ("[Demo] Your sign-in code: 482 917").
+ *
+ * @param  list<Email>  $mails
+ */
+function demoCodeFrom(array $mails): string
+{
+    $codes = array_values(array_filter(array_map(
+        fn ($mail) => preg_match('/sign-in code: (\d{3}) (\d{3})/', (string) $mail->getSubject(), $m) === 1 ? $m[1].$m[2] : null, $mails)));
+    expect($codes)->not->toBeEmpty();
+
+    return (string) end($codes);
+}
+
+/** The test's one browser's device token (KnownDevices). */
+function demoBrowser(): string
+{
+    return str_repeat('b7', 32);
+}
 
 afterEach(function () {
     Sandboxes::leave();
@@ -139,7 +165,10 @@ it('signs a visitor in to the same demo on another computer', function () {
     $this->post(route('demo.sign-in.store'), ['email' => 'ama@example.com', 'password' => 'wrong-pass'])->assertSessionHasErrors('email');
     // A demo made before everyone carried the visitor's name gets it on signing in.
     DB::connection('pgsql')->table('demo_'.$key.'.users')->update(['name' => 'Someone Else']);
-    $response = $this->post(route('demo.sign-in.store'), ['email' => 'AMA@example.com', 'password' => 'demo-pass-1']);
+    // Another computer: a code by email first (29 Nov 2026), then into the same demo.
+    $this->withCookie(KnownDevices::COOKIE, str_repeat('c9', 32));
+    $this->post(route('demo.sign-in.store'), ['email' => 'AMA@example.com', 'password' => 'demo-pass-1'])->assertRedirect(route('demo.sign-in.code'));
+    $response = $this->post(route('demo.sign-in.code.verify'), ['code' => demoCodeFrom(sentMails())]);
     $response->assertRedirect(route('login'));
     expect(demoCookie($response))->toBe($key)
         ->and(DB::connection('pgsql')->table('demo_'.$key.'.users')->where('name', '!=', 'Ama Mensah')->exists())->toBeFalse();
@@ -184,7 +213,11 @@ function makeSuperAdmin(): User
         ->expectsQuestion('The same password again', 'Showcase-Pass-2026')
         ->assertSuccessful();
 
-    return User::query()->where('email', 'superadmin.demo@africaymca.org')->firstOrFail();
+    $ray = User::query()->where('email', 'superadmin.demo@africaymca.org')->firstOrFail();
+    // The test's browser is one Ray has signed in on before: no emailed code there.
+    KnownDevice::query()->create(['user_id' => $ray->id, 'token_hash' => hash('sha256', demoBrowser()), 'label' => 'Chrome on Windows']);
+
+    return $ray;
 }
 
 /** Brings a movement's assessment to a step ("ODP approved" unless told) in the showcase: the AAYMCA assessor's steps, approved by the Super Administrator. */
@@ -930,4 +963,55 @@ it('keeps the demo’s own people for everyone: a visitor cannot deactivate, del
     $as()->post(route('demo.choose'));
     $as()->post(route('demo.sign-in'), ['role' => 'chair', 'movement' => 'zambia'])->assertRedirect();
     expect(auth()->id())->toBe($chair->id);
+});
+
+it('asks a visitor for an emailed code on a device they have not used, as on the live site', function () {
+    register('ama@example.com', 'demo-pass-1');
+
+    // The device they registered on: straight in.
+    $this->post(route('demo.sign-in.store'), ['email' => 'ama@example.com', 'password' => 'demo-pass-1'])->assertRedirect(route('login'));
+
+    // Another one: a code to their registered email, marked as from the demo.
+    $this->withCookie(KnownDevices::COOKIE, str_repeat('d4', 32));
+    $this->post(route('demo.sign-in.store'), ['email' => 'ama@example.com', 'password' => 'demo-pass-1'])->assertRedirect(route('demo.sign-in.code'));
+    $mail = collect(sentMails())->last();
+    expect($mail->getTo()[0]->getAddress())->toBe('ama@example.com')
+        ->and($mail->getSubject())->toStartWith('[Demo] Your sign-in code: ');
+    $this->get(route('demo.sign-in.code'))->assertOk()->assertSee('a•••@example.com')->assertSee(route('demo.sign-in.code.verify'), false);
+
+    $this->post(route('demo.sign-in.code.verify'), ['code' => demoCodeFrom(sentMails()) === '000000' ? '111111' : '000000'])
+        ->assertSessionHasErrors(['code' => 'That code is not right. 4 tries left.']);
+    $response = $this->post(route('demo.sign-in.code.verify'), ['code' => demoCodeFrom(sentMails())]);
+    $response->assertRedirect(route('login'));
+    expect(demoCookie($response))->not->toBe('')
+        ->and(count(DemoVisitor::query()->email('ama@example.com')->firstOrFail()->known_devices))->toBe(2);
+});
+
+it('asks the showcase’s Super Administrator for an emailed code on a new device, and lets that email through', function () {
+    $ray = makeSuperAdmin();
+    $this->withCookie(KnownDevices::COOKIE, str_repeat('e5', 32));
+    $showcase = fn () => $this->withUnencryptedCookie(Sandboxes::COOKIE, Sandboxes::SHOWCASE);
+
+    $showcase()->post(route('login'), ['email' => $ray->email, 'password' => 'Showcase-Pass-2026'])->assertRedirect(route('sign-in.code'));
+    $mail = collect(sentMails())->last();
+    expect($mail->getTo()[0]->getAddress())->toBe($ray->email)->and($mail->getSubject())->toStartWith('[Demo] Your sign-in code: ');
+
+    $showcase()->post(route('sign-in.code.verify'), ['code' => demoCodeFrom(sentMails())])->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($ray);
+});
+
+it('signs a demo visitor out of their demo after 30 minutes without activity', function () {
+    $key = register();
+    $as = fn () => $this->withUnencryptedCookie(Sandboxes::COOKIE, $key);
+
+    // On "Choose who to be" and inside the demo, the timer runs, leading to the demo's front page.
+    $as()->get(route('login'))->assertOk()->assertSee('x-data="idleSignOut(', false)->assertSee(route('home'), false);
+    $as()->post(route('demo.sign-in'), ['role' => 'admin']);
+    $as()->get(route('dashboard'))->assertOk()->assertSee('Are you still there?');
+
+    // At the end: signed out of whoever they were, and of their demo.
+    $response = $as()->post(route('session.idle-sign-out'))->assertNoContent();
+    $this->assertGuest();
+    $forget = collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === Sandboxes::COOKIE);
+    expect($forget)->not->toBeNull()->and($forget->getExpiresTime())->toBeLessThan(time());
 });

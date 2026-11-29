@@ -46,6 +46,17 @@ final class SystemHealth
             $severity ??= 'serious';
         }
 
+        // The nightly backup (29 Nov 2026): failed, or none for more than a day and a half.
+        if (ServerBackup::overdue()) {
+            $last = ServerBackup::status();
+            $problems[] = $last === null
+                ? 'No nightly backup has been taken yet. Check that the server’s scheduled jobs run (php artisan oha:backup).'
+                : ($last['ok']
+                    ? 'The last nightly backup was more than a day and a half ago. Check the server’s scheduled jobs.'
+                    : 'The last nightly backup FAILED: '.($last['error'] ?? 'unknown reason').'.');
+            $severity ??= 'serious';
+        }
+
         return ['ok' => $problems === [], 'severity' => $severity, 'problems' => $problems, 'movements_without_gs' => $withoutGs];
     }
 

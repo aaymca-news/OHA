@@ -2,14 +2,18 @@
 
 namespace App\Demo;
 
+use App\Enums\Role;
+use App\Models\User;
+use App\Notifications\SignInCodeNotice;
 use Illuminate\Mail\Events\MessageSending;
 use Symfony\Component\Mime\Address;
 
 /**
  * The demo site's email, as it leaves: marked "Demo" (subject and a note at the top), and
  * sent only to registered visitors (DemoVisitor), never to anyone in the demo itself (its
- * people at example.org, or the showcase's Super Administrator). In practice the only
- * email the demo sends is a visitor's own "choose a new password" link.
+ * people at example.org), and to the showcase's Super Administrator only their own sign-in
+ * codes. In practice the demo sends a visitor their "choose a new password" link and their
+ * sign-in codes (29 Nov 2026), and the Super Administrator their codes.
  */
 final class DemoMail
 {
@@ -23,8 +27,12 @@ final class DemoMail
             return null;
         }
 
-        // Only to registered visitors.
-        $real = fn (array $addresses) => array_values(array_filter($addresses, fn (Address $a) => DemoVisitor::query()->email($a->getAddress())->exists()));
+        // Only to registered visitors; a sign-in code also to the showcase's Super Administrator
+        // (29 Nov 2026: they too get a code on a device they have not used before).
+        $isCode = $message->getHeaders()->has(SignInCodeNotice::HEADER);
+        $superAdmin = fn (string $email) => $isCode && User::query()->where('role', Role::SuperAdmin)->where('email', mb_strtolower($email))->exists();
+        $real = fn (array $addresses) => array_values(array_filter($addresses,
+            fn (Address $a) => DemoVisitor::query()->email($a->getAddress())->exists() || $superAdmin($a->getAddress())));
         $to = $real($message->getTo());
         if ($to === []) {
             return false;

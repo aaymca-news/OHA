@@ -18,7 +18,8 @@ use Laravel\Fortify\LoginRateLimiter;
  * are checked as before (FortifyServiceProvider: active, not locked, access not ended). On a
  * computer or phone this person has signed in on before (KnownDevices), they are in. On any
  * other, they are not signed in yet: a 6-digit code goes to their own email, and they type
- * it on the next page (SignInCodeController). Not on the demo site yet.
+ * it on the next page (SignInCodeController). On the demo site too, where only the
+ * showcase's Super Administrator signs in this way (its visitors: DemoAccountController).
  */
 final class SignInOrAskForCode
 {
@@ -41,7 +42,7 @@ final class SignInOrAskForCode
             throw ValidationException::withMessages([Fortify::username() => [trans('auth.failed')]]);
         }
 
-        if (config('oha.demo') || KnownDevices::isKnown($user, $request)) {
+        if (KnownDevices::isKnown($user, $request)) {
             $this->guard->login($user, $request->boolean('remember'));
 
             return $next($request);

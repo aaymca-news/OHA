@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Role;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -166,6 +167,27 @@ class User extends Authenticatable
     }
 
     /**
+     * When a National General Secretary's or Board Chairperson's yearly access review falls
+     * due (decided 29 Nov 2026): a year after AAYMCA last confirmed them, or after they joined
+     * (accepted their invitation). Null for AAYMCA staff.
+     */
+    public function accessReviewDueOn(): ?CarbonInterface
+    {
+        if (! $this->role->isMovementRole()) {
+            return null;
+        }
+        $from = $this->access_reviewed_at ?? $this->email_verified_at ?? $this->created_at;
+
+        return $from?->copy()->setTimezone((string) config('oha.timezone'))->startOfDay()->addYear();
+    }
+
+    /** Sign-in paused: the yearly access review was not answered in time. */
+    public function isSuspended(): bool
+    {
+        return $this->access_suspended_at !== null;
+    }
+
+    /**
      * A National General Secretary or Board Chairperson whose last day of access has passed
      * (decided 29 Nov 2026). The day ends at midnight in Nairobi, where AAYMCA is.
      */
@@ -207,6 +229,8 @@ class User extends Authenticatable
             'failed_sign_ins_since' => 'datetime',
             'locked_until' => 'datetime',
             'access_ends_on' => 'date',
+            'access_reviewed_at' => 'datetime',
+            'access_suspended_at' => 'datetime',
         ];
     }
 }
