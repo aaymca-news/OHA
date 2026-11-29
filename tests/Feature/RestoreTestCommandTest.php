@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\RestoreTest;
 use App\Support\ServerBackup;
 
 /*
@@ -27,4 +28,14 @@ it('refuses a database it cannot open', function () {
         ->assertFailed();
 
     expect(ServerBackup::status())->toBeNull();
+});
+
+it('passes over only the restore errors that change nothing', function () {
+    $output = implode("\n", [
+        'psql:/home/site/backups/oha-auto.sql:30: ERROR:  must be owner of extension plpgsql',
+        'psql:/home/site/backups/oha-auto.sql:31: ERROR:  must be owner of schema public',
+        'psql:/home/site/backups/oha-auto.sql:90: ERROR:  relation "users" already exists',
+    ]);
+
+    expect(RestoreTest::seriousErrors($output))->toBe(['psql:/home/site/backups/oha-auto.sql:90: ERROR:  relation "users" already exists']);
 });

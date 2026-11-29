@@ -10,6 +10,7 @@ use FilesystemIterator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
@@ -33,6 +34,14 @@ final class RestoreTest
     public const CHANGING = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs'];
 
     private const CONNECTION = 'restore_test';
+
+    /** Restore errors that change nothing (see seriousErrors). */
+    private const HARMLESS = [
+        'must be owner of extension plpgsql',
+        'extension "plpgsql" already exists',
+        'must be owner of schema public',
+        'schema "public" already exists',
+    ];
 
     /**
      * Connects to the test database, refusing the site's own and any database not empty.
@@ -67,19 +76,41 @@ final class RestoreTest
         }
     }
 
-    /** Restores a database backup into the test database. @throws RuntimeException */
+    /**
+     * Restores a database backup into the test database. Every statement is run; any error
+     * fails the test, except the few a site's own database user always meets and that change
+     * nothing (HARMLESS).
+     *
+     * @throws RuntimeException
+     */
     public static function restore(string $dump): void
     {
         $db = config('database.connections.'.self::CONNECTION);
         $run = Process::env(['PGPASSWORD' => (string) $db['password'], 'PGOPTIONS' => '-c client_min_messages=warning'])
             ->timeout(1800)->run([
-                (string) config('oha.backups.psql'), '-X', '-q', '-v', 'ON_ERROR_STOP=1',
+                (string) config('oha.backups.psql'), '-X', '-q',
                 '-h', (string) $db['host'], '-p', (string) $db['port'], '-U', (string) $db['username'],
                 '-d', (string) $db['database'], '-f', $dump,
             ]);
-        if (! $run->successful()) {
-            throw new RuntimeException('The database backup could not be restored: '.trim($run->errorOutput() ?: $run->output()));
+        $errors = self::seriousErrors($run->errorOutput());
+        if (! $run->successful() || $errors !== []) {
+            throw new RuntimeException('The database backup could not be restored: '.($errors !== [] ? implode(' | ', $errors) : trim($run->errorOutput() ?: $run->output())));
         }
+    }
+
+    /**
+     * The errors of a restore that matter. The dump's lines about PostgreSQL's own built-in
+     * language (plpgsql) and the standard "public" schema belong to the server's administrator,
+     * so the site's database user is refused them; both are in every database already.
+     *
+     * @return list<string>
+     */
+    public static function seriousErrors(string $output): array
+    {
+        return collect(preg_split('/\R/', $output) ?: [])
+            ->filter(fn (string $line): bool => str_contains($line, 'ERROR:'))
+            ->reject(fn (string $line): bool => Str::contains($line, self::HARMLESS))
+            ->map(fn (string $line): string => trim($line))->take(10)->values()->all();
     }
 
     /**
