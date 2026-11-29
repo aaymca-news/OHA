@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Support\ServerBackup;
+use Carbon\Carbon;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -50,7 +51,7 @@ class BackUp extends Command
             return self::FAILURE;
         }
         foreach ($kept as $path) {
-            $this->line('  '.basename($path).' ('.self::size((int) filesize($path)).', '.date('j M Y H:i', (int) filemtime($path)).')');
+            $this->line('  '.basename($path).' ('.self::size((int) filesize($path)).', '.Carbon::createFromTimestamp((int) filemtime($path), (string) config('oha.timezone'))->format('j M Y H:i').')');
         }
 
         $database = collect($kept)->first(fn (string $p) => str_ends_with($p, '.sql'));

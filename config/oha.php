@@ -44,6 +44,8 @@ return [
         // The folder of stored files to archive, inside the site's own folder.
         'files' => env('OHA_BACKUP_FILES', 'storage/app/private'),
         'pg_dump' => env('OHA_PG_DUMP', 'pg_dump'),
+        // PostgreSQL's own client, used by the restore test (oha:restore-test).
+        'psql' => env('OHA_PSQL', 'psql'),
     ],
 
     /*
