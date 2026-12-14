@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Notification;
 /*
  * Sign-in protection, phase 1 (decided 29 Nov 2026): an account locks for 15 minutes after
  * 5 failed sign-ins and its owner is told; signing out after 30 minutes without activity,
- * unless "Keep me signed in" (14 days) was ticked; a National General Secretary's or Board
+ * unless "Keep me signed in" (14 days) was ticked; a National Movement Admin's or Board
  * Chairperson's last day of access; and every visit over HTTPS on the live site.
  */
 
@@ -99,7 +99,7 @@ it('keeps the session alive while active, and signs out after inactivity', funct
     expect(config('session.lifetime'))->toBe(35)->and(config('session.encrypt'))->toBeTrue();
 });
 
-it('ends a National General Secretary’s access after their last day, without anyone acting', function () {
+it('ends a National Movement Admin’s access after their last day, without anyone acting', function () {
     $movement = Movement::factory()->create();
     $ngs = User::factory()->generalSecretary($movement)->create(['email' => 'ngs@ymca.test']);
 

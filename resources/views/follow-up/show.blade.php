@@ -25,7 +25,7 @@
             'title' => 'Follow-up '.$nextMeeting['number'].' · '.($nextMeeting['due_on']?->asDay() ?? 'date not set'),
             'sub' => ($nextMeeting['due_on'] !== null ? ucfirst($relative($nextMeeting['due_on'])).'. ' : 'Agree its date with the movement. ')
                 .($nextMeeting['state'] === \App\Oha\FollowUpSchedule::OPEN
-                    ? 'It is open: agree where each task stands with the General Secretary, record the meeting, then close it.'
+                    ? 'It is open: agree where each task stands with the National Movement Admin, record the meeting, then close it.'
                     : 'Open it when it is time; evidence added meanwhile counts in it.'),
         ],
         $review !== null => ['title' => 'Close this cycle', 'sub' => 'The overall review is written. An Administrator can close the cycle early, with a reason.'],

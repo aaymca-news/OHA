@@ -28,7 +28,7 @@
         <summary class="cursor-pointer font-semibold">Where these come from</summary>
         <div class="flex flex-col gap-xs mt-sm max-w-[60rem] rounded-xl bg-[#f4f3f0] p-md">
             <p>Each task is read from the movement’s newest ODP: its TASKS column and who is responsible. When a newer ODP is uploaded, its tasks are read again. The deadlines written in the ODP are not used: the follow-ups have the dates, agreed with each movement.</p>
-            <p>Where each task stands (Not started, In progress, Blocked, Done) is set at each follow-up meeting, for every task together. Between the follow-ups, the General Secretary and the assessors add notes and evidence on the follow-up page.</p>
+            <p>Where each task stands (Not started, In progress, Blocked, Done) is set at each follow-up meeting, for every task together. Between the follow-ups, the National Movement Admin and the assessors add notes and evidence on the follow-up page.</p>
             <p>An ODP saved as a Word or PDF file cannot be read. Type its tasks in with “Add a task”. Its assessors can correct a task’s wording or who is responsible; every change is in the assessment’s audit trail.</p>
         </div>
     </details>

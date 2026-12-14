@@ -27,7 +27,7 @@ final class InviteUser
 
     /**
      * @param  list<int>  $movementIds  movements an AAYMCA user is assigned to assess
-     * @param  string|null  $accessEndsOn  a National General Secretary's or Board Chairperson's last day of access (Y-m-d)
+     * @param  string|null  $accessEndsOn  a National Movement Admin's or Board Chairperson's last day of access (Y-m-d)
      */
     public function handle(
         User $admin,

@@ -52,7 +52,7 @@
                 @csrf
                 @method('PUT')
                 <x-input name="name" label="Full name" :value="$user->name" required autocomplete="name" />
-                {{-- A National Movement's Board Chairperson and General Secretary hold the title of their role. --}}
+                {{-- A National Movement's Board Chairperson and National Movement Admin hold the title of their role. --}}
                 @if ($user->isSecretariat())
                     <x-input name="title" label="Job title" :value="$user->title" autocomplete="organization-title" hint="For example: Zonal Coordinator, East Africa" />
                 @endif

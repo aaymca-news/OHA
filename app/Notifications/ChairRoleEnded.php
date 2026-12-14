@@ -8,7 +8,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Tells a Board Chairperson (or National General Secretary), by email, that someone else now holds their role
+ * Tells a Board Chairperson (or National Movement Admin), by email, that someone else now holds their role
  * and that their account has been deactivated. Email only: they can no longer sign in
  * to see a notice in the dashboard.
  */

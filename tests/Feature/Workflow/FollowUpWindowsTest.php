@@ -131,7 +131,7 @@ it('counts each piece of evidence in the assessment or the follow-up under way, 
     expect($first->counted_in)->toBe(1)
         ->and($first->countedPill())->toBe(['info', 'For Follow-up 1']);
 
-    // While follow-up 1 is not closed, the General Secretary can still take it back.
+    // While follow-up 1 is not closed, the National Movement Admin can still take it back.
     expect($this->ngs->can('remove', $first))->toBeTrue();
     $this->j->holdFollowUp($this->assessment, 1);
     expect($first->refresh()->countedPill())->toBe(['good', 'Counted in Follow-up 1'])

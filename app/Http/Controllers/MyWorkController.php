@@ -12,7 +12,7 @@ class MyWorkController extends Controller
 {
     public function __invoke(Request $request, MyWork $myWork): View|RedirectResponse
     {
-        // The National General Secretary has no work in the platform yet.
+        // The National Movement Admin has no work in the platform yet.
         if (! Navigation::hasMyWork($request->user())) {
             return redirect()->route('dashboard');
         }

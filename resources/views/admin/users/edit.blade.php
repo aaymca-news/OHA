@@ -69,7 +69,7 @@
             </x-card>
         @endcan
 
-        {{-- The yearly access review: a National General Secretary or Board Chairperson only (29 Nov 2026). --}}
+        {{-- The yearly access review: a National Movement Admin or Board Chairperson only (29 Nov 2026). --}}
         @if ($canAdminister && $target->role->isMovementRole() && $target->active && ! $target->isDeleted())
             @php($dueOn = $target->accessReviewDueOn())
             @php($isDue = $dueOn !== null && $dueOn->lte(now(config('oha.timezone'))->startOfDay()))
@@ -96,7 +96,7 @@
             </x-card>
         @endif
 
-        {{-- Last day of access: a National General Secretary or Board Chairperson only (29 Nov 2026). --}}
+        {{-- Last day of access: a National Movement Admin or Board Chairperson only (29 Nov 2026). --}}
         @if ($canAdminister && $target->role->isMovementRole() && $target->active && ! $target->isDeleted())
             <x-card title="Last day of access" padding="lg">
                 <form method="POST" action="{{ route('admin.users.access-end', $target) }}" class="flex flex-col gap-md">

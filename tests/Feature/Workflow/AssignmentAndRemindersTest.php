@@ -47,13 +47,13 @@ it('assigns only active AAYMCA staff', function () {
         ->toThrow(WorkflowRuleBroken::class, 'Only active AAYMCA staff');
 });
 
-it('flags a missing Administrator, Super Administrator or National General Secretary', function () {
+it('flags a missing Administrator, Super Administrator or National Movement Admin', function () {
     $this->j->secondAdmin->update(['active' => false]);
     $this->j->superAdmin->update(['active' => false]);
     $health = SystemHealth::check();
 
     expect($health['severity'])->toBe('serious')
-        ->and(implode(' ', $health['problems']))->not->toContain('only one Administrator')->toContain('no Super Administrator')->toContain('have no National General Secretary');
+        ->and(implode(' ', $health['problems']))->not->toContain('only one Administrator')->toContain('no Super Administrator')->toContain('have no National Movement Admin');
 
     $this->j->admin->update(['active' => false]);
 
@@ -62,7 +62,7 @@ it('flags a missing Administrator, Super Administrator or National General Secre
 });
 
 it('never flags a movement without a Board Chairperson, whose signature is optional (16 Nov 2026)', function () {
-    // Every movement but Zambia and Ghana lacks a Chairperson in this walkthrough; each gets its General Secretary.
+    // Every movement but Zambia and Ghana lacks a Chairperson in this walkthrough; each gets its National Movement Admin.
     foreach (Movement::query()->get() as $movement) {
         User::factory()->generalSecretary($movement)->create();
     }
@@ -79,7 +79,7 @@ it('sends no daily email about roles still to be appointed: the banner is enough
 
     // The banner still shows what is missing, without promising a daily reminder.
     $this->actingAs($this->j->admin)->get(route('dashboard'))->assertOk()
-        ->assertSee('Roles still to be appointed')->assertSee('Movements without a National General Secretary')
+        ->assertSee('Roles still to be appointed')->assertSee('Movements without a National Movement Admin')
         ->assertDontSee('reminded daily')->assertDontSee('Movements without a Board Chairperson');
     Notification::assertNothingSent();
 });

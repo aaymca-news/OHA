@@ -119,7 +119,7 @@ class DemoSampleData extends Command
                 return "{$movement->name} already has an assessment. Run oha:demo-fresh-start first.";
             }
             if (! $movement->activeAssessors()->where('email', DemoPeople::STAFF['assessor']['email'])->exists() || ! $movement->generalSecretary()->exists()) {
-                return "{$movement->name} has no demo assessor or no National General Secretary.";
+                return "{$movement->name} has no demo assessor or no National Movement Admin.";
             }
             $files = $this->files($folder.'/'.$movement->name, $movement->name, $plan[0] === 'done' ? 3 : ($plan[0] === 'fu2' ? 1 : 0));
             if (is_string($files)) {

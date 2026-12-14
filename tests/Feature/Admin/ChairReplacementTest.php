@@ -28,7 +28,7 @@ it('greys out movements that already have a Chairperson unless replacing, and na
         ->assertSee('For a movement')
         ->assertSee('Replacing')
         ->assertSee('Movements that already have a ', escape: false)
-        ->assertSee('National General Secretary');
+        ->assertSee('National Movement Admin');
 });
 
 it('refuses a second Chairperson for a movement unless it is a replacement', function () {

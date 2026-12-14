@@ -111,7 +111,7 @@ it('opens the Area Resource Repository to everyone: empty until something is sha
         ->assertSee('Nothing shared matches these filters.');
 });
 
-it('lets the National General Secretary and AAYMCA staff share evidence, never the Board Chairperson', function () {
+it('lets the National Movement Admin and AAYMCA staff share evidence, never the Board Chairperson', function () {
     $this->assessment = $this->j->assessmentAt('odp_approved');
     $minutes = ($this->evidence)('Board minutes');
 

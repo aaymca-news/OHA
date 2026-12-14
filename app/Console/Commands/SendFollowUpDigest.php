@@ -18,7 +18,7 @@ use Illuminate\Console\Command;
  * written to.
  */
 #[Signature('oha:follow-up-digest {--dry-run : List who would be written to, and send nothing}')]
-#[Description('Send the weekly ODP follow-up digest to the General Secretaries and assessors')]
+#[Description('Send the weekly ODP follow-up digest to the National Movement Admins and assessors')]
 class SendFollowUpDigest extends Command
 {
     public function handle(FollowUpDigest $digest): int

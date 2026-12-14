@@ -8,11 +8,11 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Each night just after midnight in Nairobi: National General Secretaries and Board
+ * Each night just after midnight in Nairobi: National Movement Admins and Board
  * Chairpersons whose last day of access has passed are deactivated and signed out.
  */
 #[Signature('oha:end-access')]
-#[Description('Deactivate the National General Secretaries and Board Chairpersons whose last day of access has passed')]
+#[Description('Deactivate the National Movement Admins and Board Chairpersons whose last day of access has passed')]
 class EndAccess extends Command
 {
     public function handle(EndExpiredAccess $endAccess): int

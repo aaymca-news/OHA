@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * One National Movement's page (decided 23 Nov 2026), the same for everyone who may see it:
- * its own Board Chairperson and National General Secretary reach it as their dashboard, and
+ * its own Board Chairperson and National Movement Admin reach it as their dashboard, and
  * AAYMCA staff from the National Movements. Everyone sees the movement's dashboard (analytics
  * only); AAYMCA staff also see the Manage section at its foot, with the assessments, the
  * assessors, the ODP follow-up and the cycle, each still behind its own permission.
@@ -49,7 +49,7 @@ final class MovementPage
         return [
             'movement' => $movement->load('zone', 'membershipStatus'),
             'status' => $status,
-            // The movement's own Board Chairperson or National General Secretary: their dashboard.
+            // The movement's own Board Chairperson or National Movement Admin: their dashboard.
             'own' => $user->isOfMovement($movement),
             'manage' => $user->isSecretariat(),
             'data' => $this->analytics->movement($status),

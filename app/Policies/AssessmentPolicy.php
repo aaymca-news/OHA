@@ -134,7 +134,7 @@ class AssessmentPolicy
 
     /**
      * Stage 2, ODP follow-up (once the assessment is closed): the movement's National
-     * General Secretary, its assessors and the Administrators. Not the Board Chairperson.
+     * National Movement Admin, its assessors and the Administrators. Not the Board Chairperson.
      */
     public function viewFollowUp(User $user, Assessment $assessment): Response
     {
@@ -144,7 +144,7 @@ class AssessmentPolicy
 
         return $user->active && ($this->worksOn($user, $assessment) || $user->isGeneralSecretaryOf($assessment->movement))
             ? Response::allow()
-            : Response::deny('The ODP follow-up is seen by the movement’s National General Secretary, its assessors and the Administrators.');
+            : Response::deny('The ODP follow-up is seen by the movement’s National Movement Admin, its assessors and the Administrators.');
     }
 
     /** A follow-up meeting is recorded by an assessor on the movement, once the assessment is closed. */

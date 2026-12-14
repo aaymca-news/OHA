@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\DB;
  *              since the plan's ODP (while no follow-up was open)
  *
  * Its tasks are then matched against the plan (OdpTimeline): kept, added, or removed for
- * the record. The General Secretary and the assessors are told what changed.
+ * the record. The National Movement Admin and the assessors are told what changed.
  */
 final class ReviseOdp
 {
@@ -117,7 +117,7 @@ final class ReviseOdp
         return $this->after($assessment, $revision, $actor);
     }
 
-    /** Reads its tasks into the plan, then tells the General Secretary and the assessors what changed. */
+    /** Reads its tasks into the plan, then tells the National Movement Admin and the assessors what changed. */
     private function after(Assessment $assessment, Document $revision, ?User $by): Document
     {
         OdpTimeline::refresh($assessment->refresh());

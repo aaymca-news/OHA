@@ -73,7 +73,7 @@ class UserController extends Controller
             ->with(['assignedMovements:id,name', 'movement:id,name'])
             // Deleted accounts are gone from here (their rows stay for the audit trail).
             ->whereNull('deleted_at')
-            // "boards": each National Movement's own users, its Board Chairperson and National General Secretary.
+            // "boards": each National Movement's own users, its Board Chairperson and National Movement Admin.
             ->when($filter === 'boards', fn ($q) => $q->whereIn('role', [Role::Board, Role::Ngs]), fn ($q) => $q->whereNotIn('role', [Role::Board, Role::Ngs]))
             ->orderByDesc('active')->orderBy('name')->orderBy('id')
             ->paginate(config('oha.per_page'))->withQueryString();
@@ -196,7 +196,7 @@ class UserController extends Controller
         return back()->with('status', "{$user->name} is active again.");
     }
 
-    /** A National General Secretary's or Board Chairperson's last day of access; empty clears it. */
+    /** A National Movement Admin's or Board Chairperson's last day of access; empty clears it. */
     public function accessEnd(Request $request, User $user, SetAccessEnd $setAccessEnd): RedirectResponse
     {
         $data = $request->validate(['access_ends_on' => ['nullable', 'date']]);

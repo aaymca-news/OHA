@@ -46,7 +46,7 @@ it('signs in with one click on the demo site, and nowhere else', function () {
 
     // On: the choices and the banner, and one click signs in, here as a movement's NGS.
     config(['oha.demo' => true]);
-    $this->get(route('login'))->assertOk()->assertSee('Choose who to be')->assertSee('Demo site, for trying the platform')->assertSee('National General Secretary');
+    $this->get(route('login'))->assertOk()->assertSee('Choose who to be')->assertSee('Demo site, for trying the platform')->assertSee('National Movement Admin');
     $this->post(route('demo.sign-in'), ['role' => 'ngs'])->assertSessionHasErrors('movement');
     $this->post(route('demo.sign-in'), ['role' => 'ngs', 'movement' => 'ghana'])->assertRedirect(route('dashboard'));
     $this->assertAuthenticatedAs(DemoPeople::find('ngs', Movement::query()->where('slug', 'ghana')->firstOrFail()));

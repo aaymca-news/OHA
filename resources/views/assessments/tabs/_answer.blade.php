@@ -102,7 +102,7 @@
         <label class="flex flex-col gap-xs text-[0.875rem]" for="answer-{{ $finding->id }}">
             <span class="font-semibold">Which areas of improvement would the movement like to work towards?</span>
             <textarea id="answer-{{ $finding->id }}" name="value" rows="3" required minlength="10" maxlength="2000" @class(\App\Support\Ui::control())
-                      placeholder="As the movement gave them, for example in an email from the NGS."></textarea>
+                      placeholder="As the movement gave them, for example in an email from the National Movement Admin."></textarea>
             <span class="text-[0.8125rem]"><span class="font-semibold text-primary">Answer: text,</span> <span class="text-on-surface-variant">a sentence or more. It feeds the report and the ODP.</span></span>
         </label>
     @elseif ($fields['kind'] === 'signoff')

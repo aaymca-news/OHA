@@ -72,7 +72,7 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
-            // A National General Secretary's or Board Chairperson's last day of access has passed.
+            // A National Movement Admin's or Board Chairperson's last day of access has passed.
             if ($user->accessHasEnded()) {
                 throw ValidationException::withMessages([Fortify::username() => 'Your access to the platform ended on '.$user->access_ends_on?->format(DateFormats::DAY).'. If this is a mistake, ask a Technical Administrator at AAYMCA.']);
             }

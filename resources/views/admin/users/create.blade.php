@@ -21,7 +21,7 @@
             </p>
 
             {{--
-                A movement has one Board Chairperson and one National General Secretary. A new one
+                A movement has one Board Chairperson and one National Movement Admin. A new one
                 goes to a movement without one: the others are greyed out. Replacing picks among the
                 movements that have one, says who is replaced, deactivates them and tells them by email.
             --}}
@@ -66,7 +66,7 @@
                     </select>
                     <span class="text-[0.8125rem] text-on-surface-variant"
                           x-text="mode === 'new' ? 'Movements that already have a ' + label + ' are greyed out: choose “Replacing” to change theirs.' : 'Only movements that have a ' + label + ' can be chosen.'">
-                        A movement has two users: its Board Chairperson, who may sign the ODP, and its National General Secretary, who supplies its evidence.
+                        A movement has two users: its Board Chairperson, who may sign the ODP, and its National Movement Admin, who supplies its evidence.
                     </span>
                 </x-field>
 

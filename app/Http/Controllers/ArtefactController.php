@@ -160,9 +160,9 @@ class ArtefactController extends Controller
         $approve->handle($artefact, $request->user(), $data['note'] ?? null, $data['revision'] ?? null, (bool) ($data['acknowledge_gaps'] ?? false));
 
         return $this->back($artefact, match ($artefact->kind) {
-            ArtefactKind::Form => 'Approved. The assessor can go on to the report, and all AAYMCA staff and the movement’s Board Chairperson and National General Secretary can now see the form.',
-            ArtefactKind::Report => 'Approved. All AAYMCA staff and the movement’s Board Chairperson and National General Secretary can now see this version of the report.',
-            ArtefactKind::Odp => 'Approved. All AAYMCA staff and the movement’s National General Secretary can now see the ODP, and the Board Chairperson is asked to sign it.',
+            ArtefactKind::Form => 'Approved. The assessor can go on to the report, and all AAYMCA staff and the movement’s Board Chairperson and National Movement Admin can now see the form.',
+            ArtefactKind::Report => 'Approved. All AAYMCA staff and the movement’s Board Chairperson and National Movement Admin can now see this version of the report.',
+            ArtefactKind::Odp => 'Approved. All AAYMCA staff and the movement’s National Movement Admin can now see the ODP, and the Board Chairperson is asked to sign it.',
         });
     }
 

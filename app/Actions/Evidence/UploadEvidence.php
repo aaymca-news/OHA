@@ -145,7 +145,7 @@ final class UploadEvidence
         if ($by->isGeneralSecretaryOf($assessment->movement)) {
             Notify::send(Notify::assessorsOf($assessment), new WorkflowNotice(
                 "New evidence from {$assessment->movement->name}",
-                "{$by->name}, National General Secretary, added “{$evidence->title}” to the evidence for the {$assessment->period_label} assessment.",
+                "{$by->name}, National Movement Admin, added “{$evidence->title}” to the evidence for the {$assessment->period_label} assessment.",
                 route('evidence.index', ['movement' => $assessment->movement, 'assessment' => $assessment->id], false),
             ), except: $by);
         }

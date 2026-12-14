@@ -8,7 +8,7 @@ use App\Support\Audit;
 use Carbon\CarbonInterface;
 
 /**
- * A National General Secretary's or Board Chairperson's last day of access (decided
+ * A National Movement Admin's or Board Chairperson's last day of access (decided
  * 29 Nov 2026), for example the last day before they leave: after it they are signed out
  * and deactivated by themselves (EndExpiredAccess), without waiting for anyone. Never for
  * AAYMCA staff. Cleared (null), their access has no end date.
@@ -22,7 +22,7 @@ final class SetAccessEnd
         $this->ensure($admin, 'administer', $user);
 
         if (! $user->role->isMovementRole()) {
-            throw new WorkflowRuleBroken('Only a National General Secretary’s or Board Chairperson’s access has an end date. To end an AAYMCA account, deactivate it.');
+            throw new WorkflowRuleBroken('Only a National Movement Admin’s or Board Chairperson’s access has an end date. To end an AAYMCA account, deactivate it.');
         }
         if ($lastDay !== null && $lastDay->toDateString() < now(config('oha.timezone'))->toDateString()) {
             throw new WorkflowRuleBroken('Choose today or a later day. To end their access now, deactivate the account.');

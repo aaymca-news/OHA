@@ -206,7 +206,7 @@
                             <x-field :label="$finding->severity->value === 'missing' ? 'How was it resolved?' : 'What did you check?'" class="flex-1 min-w-[min(15rem,100%)]"
                                      hint="A note records how it was settled; it does not change the answers or the score. To change the score, type the answer instead.">
                                 <input name="note" required @class(\App\Support\Ui::control(size: 'sm'))
-                                       placeholder="{{ $finding->severity->value === 'missing' ? 'For example: the NGS confirmed by email that…' : 'For example: checked with the finance lead; the figures are right.' }}">
+                                       placeholder="{{ $finding->severity->value === 'missing' ? 'For example: the National Movement Admin confirmed by email that…' : 'For example: checked with the finance lead; the figures are right.' }}">
                             </x-field>
                             <x-button>Save the note</x-button>
                             <x-button type="button" variant="link" x-on:click="note = false" class="text-[0.875rem] py-2">Cancel</x-button>

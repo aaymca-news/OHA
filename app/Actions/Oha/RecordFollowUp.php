@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * for every task where it stands now and an update (decided 12 Nov 2026: tasks are updated
  * together, here, not one by one in between). Every task is then copied as it stands, so
  * the meeting shows where things stood then. Recording it again corrects it (until the
- * follow-up is closed). The General Secretary and the other assessors are told.
+ * follow-up is closed). The National Movement Admin and the other assessors are told.
  */
 final class RecordFollowUp
 {

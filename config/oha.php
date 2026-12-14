@@ -49,7 +49,7 @@ return [
     ],
 
     /*
-    | Where AAYMCA is: a National General Secretary's or Board Chairperson's last day of
+    | Where AAYMCA is: a National Movement Admin's or Board Chairperson's last day of
     | access ends at midnight here.
     */
     'timezone' => 'Africa/Nairobi',

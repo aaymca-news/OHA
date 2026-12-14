@@ -66,7 +66,7 @@
                         @csrf
                         <x-file-drop name="form" accept=".xlsx" label="The re-filled OHA form (Excel)" prompt="Drop the movement’s re-filled OHA form here, or click to choose it (.xlsx)" />
                         <x-field label="What changed (optional)" size="sm">
-                            <input type="text" name="note" maxlength="2000" placeholder="For example: re-filled with the General Secretary at the follow-up meeting" @class(\App\Support\Ui::control(false, 'sm'))>
+                            <input type="text" name="note" maxlength="2000" placeholder="For example: re-filled with the National Movement Admin at the follow-up meeting" @class(\App\Support\Ui::control(false, 'sm'))>
                         </x-field>
                         <p class="text-[0.8125rem] text-on-surface-variant">Every answer is read from the file and replaces the answers being re-scored; each one that differs is listed below. Or change the answers one by one in the gaps further down.</p>
                         <x-button size="sm" class="self-start">Re-score from this form</x-button>

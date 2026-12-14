@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Only an active Administrator manages users, and only a Super Administrator
  * manages the Administrators. A movement has one Board Chairperson and one National
- * General Secretary.
+ * National Movement Admin.
  */
 trait ManagesUsers
 {
@@ -28,7 +28,7 @@ trait ManagesUsers
 
     /**
      * Makes room for a new holder of one of $movement's own roles (Board Chairperson or
-     * National General Secretary). Each movement has one of each; the current one is
+     * National Movement Admin). Each movement has one of each; the current one is
      * deactivated (and signed out), but only when $confirmReplace says so, and is told by
      * email that their role has ended.
      */

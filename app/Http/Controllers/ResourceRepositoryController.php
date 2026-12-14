@@ -12,7 +12,7 @@ use Illuminate\View\View;
  * The Area Resource Repository (decided 27 Nov 2026): every piece of evidence shared from a
  * National Movement's Health Assessment Evidence Library, by area, with the movement it
  * came from, for everyone (AAYMCA staff and every movement's own users). Sharing is decided
- * in the library, by the movement's National General Secretary and AAYMCA staff.
+ * in the library, by the movement's National Movement Admin and AAYMCA staff.
  */
 class ResourceRepositoryController extends Controller
 {

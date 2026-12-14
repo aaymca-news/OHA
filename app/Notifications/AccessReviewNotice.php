@@ -10,7 +10,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Tells a National General Secretary or Board Chairperson, by email, about their yearly
+ * Tells a National Movement Admin or Board Chairperson, by email, about their yearly
  * access review (App\Support\AccessReview): a week before their sign-in would be paused
  * ("warning"), and when it is ("suspended"). Email only: once paused, they cannot sign in to
  * see a notice in the platform.
@@ -38,10 +38,10 @@ class AccessReviewNotice extends Notification implements ShouldQueue
 
         return $this->stage === 'suspended'
             ? $mail->subject('Your access to the OHA platform is paused')
-                ->line('Once a year, AAYMCA confirms that each National General Secretary and Board Chairperson is still in the role. Yours was not confirmed in time, so your sign-in to the AAYMCA Organizational Health platform is paused.')
+                ->line('Once a year, AAYMCA confirms that each National Movement Admin and Board Chairperson is still in the role. Yours was not confirmed in time, so your sign-in to the AAYMCA Organizational Health platform is paused.')
                 ->line('Nothing of yours has been removed. If you are still in the role, ask your contact at AAYMCA to confirm you, and you can sign in again straight away.')
             : $mail->subject('Please ask AAYMCA to confirm your access to the OHA platform')
-                ->line('Once a year, AAYMCA confirms that each National General Secretary and Board Chairperson is still in the role. Yours has not been confirmed yet.')
+                ->line('Once a year, AAYMCA confirms that each National Movement Admin and Board Chairperson is still in the role. Yours has not been confirmed yet.')
                 ->line('If you are still in the role, please ask your contact at AAYMCA to confirm you before '.$this->pauseOn->format(DateFormats::DAY).'. Otherwise your sign-in will be paused on that day, until they do.');
     }
 }

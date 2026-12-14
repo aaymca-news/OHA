@@ -13,7 +13,7 @@ use RuntimeException;
 
 /**
  * SAMPLE Secretariat users and, for each movement, one Board Chairperson and one
- * National General Secretary, for local development and demos.
+ * National Movement Admin, for local development and demos.
  *
  * Every account gets the password "password", so this seeder refuses to run in
  * production. Real users are invited by an Administrator.

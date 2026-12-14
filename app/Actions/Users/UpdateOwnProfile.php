@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * A person corrects their own name and job title. Their email (the sign-in), role and
  * movements are not theirs to change: the Administrators set those. The Board
- * Chairperson and General Secretary keep the title the Administrators gave them.
+ * Chairperson and National Movement Admin keep the title the Administrators gave them.
  */
 final class UpdateOwnProfile
 {

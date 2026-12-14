@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Support\Journey;
 
 /*
- * The National General Secretary and the evidence library: supporting documents for an
+ * The National Movement Admin and the evidence library: supporting documents for an
  * assessment, linked to the OHA form's questions and the ODP's tasks, shared with other
  * movements when the movement chooses.
  */
@@ -91,7 +91,7 @@ function evidenceFile(string $content): string
     return $path;
 }
 
-it('shows the National General Secretary their own movement only, with nothing to sign or approve', function () {
+it('shows the National Movement Admin their own movement only, with nothing to sign or approve', function () {
     $this->actingAs($this->ngs)->get(route('movements.show', $this->j->zambia))->assertOk()->assertSee('Mwila Banda');
     $this->actingAs($this->ngs)->get(route('assessments.show', $this->assessment))->assertOk();
     $this->actingAs($this->ngs)->get(route('libraries'))->assertRedirect(route('evidence.index', $this->j->zambia));
@@ -155,13 +155,13 @@ it('refuses what the library does not take', function () {
     expect(Evidence::query()->count())->toBe(1);
 });
 
-it('lets AAYMCA staff and the National General Secretary add evidence, but not the Board Chairperson or another movement', function () {
+it('lets AAYMCA staff and the National Movement Admin add evidence, but not the Board Chairperson or another movement', function () {
     ($this->add)($this->j->otherStaff)->assertSessionHasNoErrors();
-    ($this->add)($this->j->chair)->assertSessionHasErrors(['action' => 'Evidence is added by the movement’s National General Secretary and by AAYMCA staff.']);
+    ($this->add)($this->j->chair)->assertSessionHasErrors(['action' => 'Evidence is added by the movement’s National Movement Admin and by AAYMCA staff.']);
     ($this->add)($this->ghanaNgs)->assertSessionHasErrors('action');
     $this->actingAs($this->ghanaNgs)->get(route('evidence.index', $this->j->zambia))->assertForbidden();
 
-    // Staff adding evidence tell nobody; only the National General Secretary's additions are announced.
+    // Staff adding evidence tell nobody; only the National Movement Admin's additions are announced.
     Notification::assertNotSentTo($this->j->assessor, WorkflowNotice::class, fn (WorkflowNotice $n) => str_starts_with($n->subject, 'New evidence'));
 });
 
@@ -190,7 +190,7 @@ it('shares a document with other movements without opening up the movement', fun
     $this->actingAs($this->ghanaNgs)->get(route('evidence.download', $evidence))->assertForbidden();
 });
 
-it('lets the National General Secretary remove what they added, and AAYMCA staff anything', function () {
+it('lets the National Movement Admin remove what they added, and AAYMCA staff anything', function () {
     $theirs = app(UploadEvidence::class)->handle($this->ngs, $this->assessment, evidenceFile('theirs'), 'Theirs.pdf');
     $staffs = app(UploadEvidence::class)->handle($this->j->assessor, $this->assessment, evidenceFile('staff'), 'Staff.pdf');
 
@@ -214,10 +214,10 @@ it('keeps evidence with its assessment: a new assessment starts with an empty li
         ->assertOk()->assertSee('Strategic Plan 2024');
 });
 
-it('invites a National General Secretary for a movement, one per movement', function () {
+it('invites a National Movement Admin for a movement, one per movement', function () {
     $invite = fn (string $email, bool $replace = false) => app(InviteUser::class)->handle($this->j->admin, 'New NGS', $email, Role::Ngs, chairOf: $this->j->zambia, confirmReplace: $replace);
 
-    expect(fn () => $invite('second@zambiaymca.org'))->toThrow(WorkflowRuleBroken::class, 'Mwila Banda is Zambia YMCA’s National General Secretary, and a movement has one.');
+    expect(fn () => $invite('second@zambiaymca.org'))->toThrow(WorkflowRuleBroken::class, 'Mwila Banda is Zambia YMCA’s National Movement Admin, and a movement has one.');
 
     $new = $invite('second@zambiaymca.org', replace: true);
     expect($new->role)->toBe(Role::Ngs)
@@ -251,7 +251,7 @@ it('moves evidence filed in the wrong folder, taking off links that belong elsew
     expect($evidence->refresh()->category_id)->toBe($other->id);
 });
 
-it('lets the National General Secretary move only what they added, and AAYMCA staff anything', function () {
+it('lets the National Movement Admin move only what they added, and AAYMCA staff anything', function () {
     $staffs = app(UploadEvidence::class)->handle($this->j->assessor, $this->assessment, evidenceFile('staff file'), 'Staff.pdf');
 
     $this->actingAs($this->ngs)->put(route('evidence.move', $staffs), ['category' => 'comms'])

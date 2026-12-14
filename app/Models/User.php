@@ -43,7 +43,7 @@ class User extends Authenticatable
     }
 
     /**
-     * The movement whose Board Chairperson or National General Secretary this is. NULL
+     * The movement whose Board Chairperson or National Movement Admin this is. NULL
      * for Secretariat users.
      *
      * @return BelongsTo<Movement, $this>
@@ -136,13 +136,13 @@ class User extends Authenticatable
         return $this->role === Role::Board && $this->movement_id === $movement->id;
     }
 
-    /** The National General Secretary of this movement, who supplies its evidence. */
+    /** The National Movement Admin of this movement, who supplies its evidence. */
     public function isGeneralSecretaryOf(Movement $movement): bool
     {
         return $this->role === Role::Ngs && $this->movement_id === $movement->id;
     }
 
-    /** One of this movement's own users (its Board Chairperson or National General Secretary). */
+    /** One of this movement's own users (its Board Chairperson or National Movement Admin). */
     public function isOfMovement(Movement $movement): bool
     {
         return $this->role->isMovementRole() && $this->movement_id === $movement->id;
@@ -167,7 +167,7 @@ class User extends Authenticatable
     }
 
     /**
-     * When a National General Secretary's or Board Chairperson's yearly access review falls
+     * When a National Movement Admin's or Board Chairperson's yearly access review falls
      * due (decided 29 Nov 2026): a year after AAYMCA last confirmed them, or after they joined
      * (accepted their invitation). Null for AAYMCA staff.
      */
@@ -188,7 +188,7 @@ class User extends Authenticatable
     }
 
     /**
-     * A National General Secretary or Board Chairperson whose last day of access has passed
+     * A National Movement Admin or Board Chairperson whose last day of access has passed
      * (decided 29 Nov 2026). The day ends at midnight in Nairobi, where AAYMCA is.
      */
     public function accessHasEnded(): bool

@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Each morning: the yearly access reviews of National General Secretaries and Board
+ * Each morning: the yearly access reviews of National Movement Admins and Board
  * Chairpersons, their reminders, and pausing the sign-in of those not confirmed within
  * 30 days (App\Support\AccessReview).
  */

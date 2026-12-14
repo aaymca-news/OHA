@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Whoever is signed in is still allowed in, on every page, not only at sign-in (decided
- * 29 Nov 2026): an account deactivated or deleted, or a National General Secretary's or
+ * 29 Nov 2026): an account deactivated or deleted, or a National Movement Admin's or
  * Board Chairperson's whose last day of access has passed, is signed out at its next click,
  * even on a computer where "Keep me signed in" was ticked.
  */

@@ -161,7 +161,7 @@
                         <p>{{ implode(' ', $health['problems']) }}</p>
                         @if ($health['movements_without_gs'] !== [])
                             <details>
-                                <summary class="cursor-pointer underline">Movements without a National General Secretary ({{ count($health['movements_without_gs']) }})</summary>
+                                <summary class="cursor-pointer underline">Movements without a National Movement Admin ({{ count($health['movements_without_gs']) }})</summary>
                                 <p class="mt-xs">{{ implode(', ', $health['movements_without_gs']) }}</p>
                             </details>
                         @endif

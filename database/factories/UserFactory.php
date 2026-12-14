@@ -76,7 +76,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * The National General Secretary of the given (or a new) movement, who supplies its evidence.
+     * The National Movement Admin of the given (or a new) movement, who supplies its evidence.
      */
     public function generalSecretary(?Movement $movement = null): static
     {

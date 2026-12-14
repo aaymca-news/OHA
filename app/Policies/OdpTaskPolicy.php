@@ -8,13 +8,13 @@ use Illuminate\Auth\Access\Response;
 
 /**
  * Stage 2, ODP follow-up, once the assessment is closed (decided 12 Nov 2026): between the
- * follow-ups, the movement's National General Secretary and its assessors add a note or
+ * follow-ups, the movement's National Movement Admin and its assessors add a note or
  * evidence to a task; where every task stands is set together at each follow-up meeting
  * (see RecordFollowUp), by the assessors.
  */
 class OdpTaskPolicy
 {
-    /** A note or evidence on a task: the movement's National General Secretary, and the staff assigned to assess it. */
+    /** A note or evidence on a task: the movement's National Movement Admin, and the staff assigned to assess it. */
     public function note(User $user, OdpTask $task): Response
     {
         if (! $user->active) {
@@ -29,7 +29,7 @@ class OdpTaskPolicy
 
         return $user->isGeneralSecretaryOf($task->assessment->movement) || $user->canAssess($task->assessment->movement)
             ? Response::allow()
-            : Response::deny('Notes and evidence on the ODP are added by the movement’s National General Secretary and its assessors.');
+            : Response::deny('Notes and evidence on the ODP are added by the movement’s National Movement Admin and its assessors.');
     }
 
     /**

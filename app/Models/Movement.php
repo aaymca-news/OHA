@@ -107,7 +107,7 @@ class Movement extends Model
     }
 
     /**
-     * The movement's active National General Secretary, who supplies its evidence. The
+     * The movement's active National Movement Admin, who supplies its evidence. The
      * database allows only one per movement.
      *
      * @return HasOne<User, $this>

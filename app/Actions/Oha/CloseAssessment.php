@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  *     agreed with the movement, can be given now (or later, on the follow-up page).
  *
  * The Board Chairperson may still sign the ODP, before or after, which only marks it
- * "Validated by the board". The movement's National General Secretary and its assessors
+ * "Validated by the board". The movement's National Movement Admin and its assessors
  * are told; the Board Chairperson is not reminded of anything.
  */
 final class CloseAssessment

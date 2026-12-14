@@ -9,7 +9,7 @@ namespace App\Enums;
  * Administrator (the titles shown since 27 Nov 2026). Both kinds of Administrator
  * approve and manage users alike; only a Super Administrator gives or takes away an
  * Administrator role. A National Movement has two users: its Board Chairperson, who
- * may sign the ODP (optional), and its National General Secretary, who supplies its evidence.
+ * may sign the ODP (optional), and its National Movement Admin, who supplies its evidence.
  */
 enum Role: string
 {
@@ -26,7 +26,7 @@ enum Role: string
             self::Admin => 'Technical Administrator',
             self::Staff => 'Assessment Officer',
             self::Board => 'Board Chairperson',
-            self::Ngs => 'National General Secretary',
+            self::Ngs => 'National Movement Admin',
         };
     }
 

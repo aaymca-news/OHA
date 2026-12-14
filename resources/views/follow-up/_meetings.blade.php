@@ -61,7 +61,7 @@
                         <x-status-pill :tone="$tone">{{ $label }}</x-status-pill>
                         @if ($canRun && $isCurrent && ! $open)
                             <x-confirm-form :action="route('follow-up.open', $assessment)"
-                                            :confirm="'Open follow-up '.$slot['number'].'? The General Secretary and the assessors are told, and the movement can add its evidence for it.'">
+                                            :confirm="'Open follow-up '.$slot['number'].'? The National Movement Admin and the assessors are told, and the movement can add its evidence for it.'">
                                 <x-button size="sm">Open follow-up {{ $slot['number'] }}</x-button>
                             </x-confirm-form>
                         @endif

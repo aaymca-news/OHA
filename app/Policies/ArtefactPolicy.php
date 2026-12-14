@@ -23,7 +23,7 @@ use Illuminate\Auth\Access\Response;
  *   approve   any Administrator approves what is submitted, their own submission too; on a movement
  *             they assess, they approve their own work straight away. The ODP only once the OHA
  *             form and the report are approved. Approval makes it visible to all AAYMCA staff
- *             and to the movement's Board Chairperson and National General Secretary
+ *             and to the movement's Board Chairperson and National Movement Admin
  *   sign      the Board Chairperson may sign the approved ODP, which makes it "Validated"
  *             (optional: it holds nothing up and freezes nothing; closing the assessment does)
  */
@@ -32,7 +32,7 @@ class ArtefactPolicy
     /**
      * Work in progress: the movement's assessors and the Administrators. Once
      * approved: every AAYMCA staff member, and the movement's Board Chairperson and
-     * National General Secretary (the ODP to the Chairperson to sign it; signed, it stays
+     * National Movement Admin (the ODP to the Chairperson to sign it; signed, it stays
      * visible to both).
      */
     public function view(User $user, Artefact $artefact): Response

@@ -13,11 +13,11 @@ use Illuminate\Auth\Access\Response;
  * A movement's evidence library:
  *
  *   viewLibrary  AAYMCA staff see every movement's; a movement's own users (Board
- *                Chairperson, National General Secretary) see their own
- *   upload       AAYMCA staff, and the movement's National General Secretary
+ *                Chairperson, National Movement Admin) see their own
+ *   upload       AAYMCA staff, and the movement's National Movement Admin
  *   download     whoever sees the library, and everyone once it is shared (the Area
  *                Resource Repository)
- *   remove       AAYMCA staff anything; the National General Secretary what they added,
+ *   remove       AAYMCA staff anything; the National Movement Admin what they added,
  *                until it is counted in something closed (the assessment, a follow-up)
  *   move         to another folder: the same people as remove
  *   share        into the Area Resource Repository: AAYMCA staff (Super Administrators,
@@ -38,7 +38,7 @@ class EvidencePolicy
     }
 
     /**
-     * AAYMCA staff at any time. The movement's National General Secretary once AAYMCA has
+     * AAYMCA staff at any time. The movement's National Movement Admin once AAYMCA has
      * approved the assessment's ODP, and from then on, after it is signed too.
      */
     public function upload(User $user, Assessment $assessment): Response
@@ -50,7 +50,7 @@ class EvidencePolicy
             return Response::allow();
         }
         if (! $user->isGeneralSecretaryOf($assessment->movement)) {
-            return Response::deny('Evidence is added by the movement’s National General Secretary and by AAYMCA staff.');
+            return Response::deny('Evidence is added by the movement’s National Movement Admin and by AAYMCA staff.');
         }
 
         return $assessment->odp()->first()?->isPublished()
@@ -112,6 +112,6 @@ class EvidencePolicy
 
         return $user->isSecretariat() || $user->isGeneralSecretaryOf($movement)
             ? Response::allow()
-            : Response::deny('Sharing into the Area Resource Repository is decided by the movement’s National General Secretary and AAYMCA staff.');
+            : Response::deny('Sharing into the Area Resource Repository is decided by the movement’s National Movement Admin and AAYMCA staff.');
     }
 }

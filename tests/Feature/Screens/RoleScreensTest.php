@@ -17,13 +17,13 @@ use Tests\Support\ValidHtml;
 /*
  * Each role's menu and dashboard: the Administrators hand out the work and manage
  * the users; staff see their own work; a National Movement's Board Chairperson and
- * General Secretary see their movement at a glance.
+ * National Movement Admin see their movement at a glance.
  */
 
 beforeEach(function () {
     Notification::fake();
     $this->j = Journey::begin();
-    $this->ngs = User::factory()->generalSecretary($this->j->zambia)->create(['name' => 'Mwila Banda', 'title' => 'National General Secretary']);
+    $this->ngs = User::factory()->generalSecretary($this->j->zambia)->create(['name' => 'Mwila Banda', 'title' => 'National Movement Admin']);
     $this->menu = fn (User $user) => collect(app(Navigation::class)->for($user))->pluck('label')->all();
 });
 
@@ -184,9 +184,9 @@ it('compares a movement with the region nowhere on its page or its downloads, on
 });
 
 it('keeps the job title of a National Movement’s users as the Administrators set it', function () {
-    $this->actingAs($this->ngs)->get(route('profile.show'))->assertOk()->assertDontSee('name="title"', false)->assertSee('National General Secretary');
+    $this->actingAs($this->ngs)->get(route('profile.show'))->assertOk()->assertDontSee('name="title"', false)->assertSee('National Movement Admin');
     $this->actingAs($this->ngs)->put(route('profile.update'), ['name' => 'Mwila K. Banda', 'title' => 'President'])->assertSessionHasNoErrors();
-    expect($this->ngs->refresh()->only(['name', 'title']))->toBe(['name' => 'Mwila K. Banda', 'title' => 'National General Secretary']);
+    expect($this->ngs->refresh()->only(['name', 'title']))->toBe(['name' => 'Mwila K. Banda', 'title' => 'National Movement Admin']);
 
     $this->actingAs($this->j->assessor)->put(route('profile.update'), ['name' => 'Tendai Moyo', 'title' => 'Zonal Coordinator'])->assertSessionHasNoErrors();
     expect($this->j->assessor->refresh()->title)->toBe('Zonal Coordinator');

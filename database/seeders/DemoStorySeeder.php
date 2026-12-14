@@ -235,7 +235,7 @@ class DemoStorySeeder extends Seeder
         })->all();
 
         // The follow-ups, as the assessor agreed them with the movement: every four months. Each
-        // is dated, opened two weeks before (the General Secretary then adds notes and evidence),
+        // is dated, opened two weeks before (the National Movement Admin then adds notes and evidence),
         // held (where every task stands is set there) and closed, which dates the next. Those not
         // due yet are only dated; when falling behind, the last one due was opened but not held.
         $windows = app(FollowUpWindows::class);
@@ -250,7 +250,7 @@ class DemoStorySeeder extends Seeder
             $this->at($opens, fn () => $windows->open($assessment, $assessor));
             $held = $dueOf($n)->addDays($this->random->getInt(0, 10));
             if ($held->isFuture() || ($behind && $dueOf($n)->gt(now()->subMonths(4)))) {
-                // Open now: the General Secretary has noted one task this week.
+                // Open now: the National Movement Admin has noted one task this week.
                 $this->noteOn($assessment, $ngs, $fates, $n, now()->subDays(2));
                 break;
             }
@@ -276,7 +276,7 @@ class DemoStorySeeder extends Seeder
     }
 
     /**
-     * Before follow-up $n is held, the General Secretary's notes: the evidence of each task
+     * Before follow-up $n is held, the National Movement Admin's notes: the evidence of each task
      * done by then (into the library, linked to it), and why a blocked task is stuck.
      *
      * @param  array<int, array{0: string, 1: int}>  $fates

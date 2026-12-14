@@ -16,7 +16,7 @@ use RuntimeException;
  * What a new demo (demo.oha.africaymca.org) starts with: the 23 National Movements (no
  * assessments) and its people, all invented, at example.org (which never receives mail):
  * the Administrator, the AAYMCA assessor (assigned to every movement), and a Board
- * Chairperson and a National General Secretary for each movement. The visitor is any of
+ * Chairperson and a National Movement Admin for each movement. The visitor is any of
  * them in turn, from "Choose who to be", and uploads made-up forms, reports and ODPs.
  *
  * For a ready-made story with invented data at every stage, run DemoStorySeeder after it.
@@ -56,7 +56,7 @@ class DemoSeeder extends Seeder
         }
 
         foreach ($movements as $movement) {
-            foreach ([[Role::Board, $sample['chairs'], 'Board Chairperson'], [Role::Ngs, $sample['general_secretaries'], 'National General Secretary']] as [$role, $holders, $office]) {
+            foreach ([[Role::Board, $sample['chairs'], 'Board Chairperson'], [Role::Ngs, $sample['general_secretaries'], 'National Movement Admin']] as [$role, $holders, $office]) {
                 $name = $holders[DemoMovements::realSlug($movement->slug)]['name'] ?? "{$movement->name} {$office}";
                 $person(Str::slug($name, '.').'.'.$movement->slug.'@example.org', $name, $role, "{$office}, {$movement->name} (demo)", $movement->id);
             }

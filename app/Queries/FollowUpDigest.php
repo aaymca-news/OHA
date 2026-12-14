@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Stage 2, the weekly follow-up digest for one person: for each movement they follow up
- * (a General Secretary's own; an assessor's assigned ones), in follow-up and not paused:
+ * (a National Movement Admin's own; an assessor's assigned ones), in follow-up and not paused:
  * the follow-up under way when it is open, past its agreed date, or due within two weeks;
  * and, once the three follow-ups are closed, the overall ODP review not yet written
  * (assessors). Tasks have no deadlines of their own (decided 12 Nov 2026). Movements with

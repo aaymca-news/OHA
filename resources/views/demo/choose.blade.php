@@ -1,7 +1,7 @@
 {{--
     The demo site only: "Choose who to be", in the visitor’s own demo. The Area Personnel (the
     Technical Administrator, the Assessment Officer), or a movement’s Board Chairperson or National
-    General Secretary. One click each, no password; sign out to come back here.
+    National Movement Admin. One click each, no password; sign out to come back here.
 --}}
 @php
     $movements = \App\Models\Movement::query()->orderBy('name')->pluck('name', 'slug');

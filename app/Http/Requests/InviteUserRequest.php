@@ -27,7 +27,7 @@ class InviteUserRequest extends FormRequest
             'board_movement_id' => ['nullable', 'required_if:role,board,ngs', 'integer', 'exists:movements,id'],
             'confirm_replace' => ['boolean'],
             'chair_mode' => ['nullable', 'in:new,replace'],
-            // A National General Secretary's or Board Chairperson's last day of access (optional).
+            // A National Movement Admin's or Board Chairperson's last day of access (optional).
             'access_ends_on' => ['exclude_unless:role,board,ngs', 'nullable', 'date', 'after_or_equal:'.now(config('oha.timezone'))->toDateString()],
         ];
     }

@@ -17,7 +17,7 @@ use Tests\Support\Journey;
 
 /*
  * Stage 2, ODP follow-up (decided 12 Nov 2026): once the assessment is closed, the
- * movement's General Secretary and its assessors add notes and evidence on the tasks
+ * movement's National Movement Admin and its assessors add notes and evidence on the tasks
  * between the follow-ups; where every task stands is set together at each follow-up
  * meeting, by the assessors. Tasks have no deadlines of their own.
  */
@@ -40,7 +40,7 @@ beforeEach(function () {
     };
 });
 
-it('lets the General Secretary add a note and evidence between the follow-ups, and sets where it stands at the meeting', function () {
+it('lets the National Movement Admin add a note and evidence between the follow-ups, and sets where it stands at the meeting', function () {
     $evidence = app(UploadEvidence::class)->handle($this->ngs, $this->assessment, null, null, 'Resource mobilisation plan', url: 'https://example.org/plan');
 
     $task = app(NoteOnTask::class)->handle($this->task, $this->ngs, 'Approved by the board in June.', $evidence->id);
@@ -65,8 +65,8 @@ it('needs a note or evidence, from the movement or its assessors only', function
         ->and(app(NoteOnTask::class)->handle($this->task, $this->j->assessor, 'Seen the draft.')->progress_note)->toBe('Seen the draft.');
 });
 
-it('keeps follow-up to the General Secretary and the assessors, and only after closing', function () {
-    // The page: the General Secretary adds notes; the Board Chairperson and other staff are kept out.
+it('keeps follow-up to the National Movement Admin and the assessors, and only after closing', function () {
+    // The page: the National Movement Admin adds notes; the Board Chairperson and other staff are kept out.
     $page = route('follow-up.show', $this->assessment);
     $this->actingAs($this->ngs)->get($page)->assertOk()->assertSee('Approve a resource mobilisation plan')->assertSee('Save the note');
     $this->actingAs($this->j->chair)->get($page)->assertForbidden();

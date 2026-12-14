@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The yearly access review (decided 29 Nov 2026). Once a year, AAYMCA confirms that each
- * National General Secretary and Board Chairperson is still in the role. It catches the
+ * National Movement Admin and Board Chairperson is still in the role. It catches the
  * person who has left without anyone telling AAYMCA, where nobody would answer, so an
  * unanswered review pauses their sign-in (suspends it) after a 30-day grace period, with
  * warnings first. One click ("Still in role") restores it. Nothing of theirs is removed.
@@ -41,7 +41,7 @@ final class AccessReview
     ];
 
     /**
-     * National General Secretaries and Board Chairpersons whose review is due today or
+     * National Movement Admins and Board Chairpersons whose review is due today or
      * earlier, not yet confirmed, as [user, due on, days since].
      *
      * @return Collection<int, array{user: User, due: CarbonInterface, days: int}>

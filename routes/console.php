@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\Schedule;
 // No daily email about roles still to be appointed (stopped 16 Nov 2026): the
 // Administrators see them in the banner on every page (App\Support\SystemHealth).
 
-// Stage 2, ODP follow-up: the weekly digest to each General Secretary and assessor
+// Stage 2, ODP follow-up: the weekly digest to each National Movement Admin and assessor
 // (tasks due and overdue, waiting for confirmation, follow-up meetings), on Monday
 // mornings; and the next assessment's reminders (90 and 30 days before, then overdue).
 Schedule::command('oha:follow-up-digest')->weeklyOn(1, '07:00')->timezone('Africa/Nairobi')->withoutOverlapping();
 Schedule::command('oha:remind-reassessment')->dailyAt('07:30')->timezone('Africa/Nairobi')->withoutOverlapping();
 
-// National General Secretaries and Board Chairpersons whose last day of access has passed
+// National Movement Admins and Board Chairpersons whose last day of access has passed
 // are deactivated and signed out, just after midnight in Nairobi (decided 29 Nov 2026).
 Schedule::command('oha:end-access')->dailyAt('00:05')->timezone('Africa/Nairobi')->withoutOverlapping();
 
@@ -22,7 +22,7 @@ Schedule::command('oha:end-access')->dailyAt('00:05')->timezone('Africa/Nairobi'
 Schedule::command('oha:backup')->dailyAt('02:00')->timezone('Africa/Nairobi')->withoutOverlapping()
     ->when(fn () => (bool) config('oha.backups.enabled'));
 
-// The yearly access review of National General Secretaries and Board Chairpersons: reminders,
+// The yearly access review of National Movement Admins and Board Chairpersons: reminders,
 // and pausing the sign-in of those not confirmed within 30 days (decided 29 Nov 2026).
 Schedule::command('oha:access-review')->dailyAt('06:15')->timezone('Africa/Nairobi')->withoutOverlapping();
 

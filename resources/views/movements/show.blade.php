@@ -2,7 +2,7 @@
 @use('App\Support\Bands')
 {{--
     One National Movement's page (decided 23 Nov 2026), the same for everyone who may see it:
-    its Board Chairperson and National General Secretary reach it as their dashboard, AAYMCA
+    its Board Chairperson and National Movement Admin reach it as their dashboard, AAYMCA
     staff from the National Movements. The dashboard is analytics only (decided 15 Nov 2026),
     and about this movement only: no regional average, median or comparison anywhere on it
     (decided 27 Nov 2026; the region's figures are on AAYMCA's dashboard). The key figures;
@@ -328,7 +328,7 @@
             <ul class="flex flex-col">
                 @foreach ([
                     ['Board Chairperson', $chair, 'May sign the ODP (optional)', 'No Board Chairperson yet. Signing the ODP is optional.'],
-                    ['National General Secretary', $generalSecretary, 'Supplies the evidence', 'No National General Secretary yet, so AAYMCA staff add the evidence.'],
+                    ['National Movement Admin', $generalSecretary, 'Supplies the evidence', 'No National Movement Admin yet, so AAYMCA staff add the evidence.'],
                 ] as [$role, $person, $does, $none])
                     <li class="flex items-center gap-sm py-[10px] border-t border-[#f0eeea] first:border-0 first:pt-0">
                         @if ($person)

@@ -9,7 +9,7 @@ use App\Models\User;
 /**
  * Who a visitor can be in their demo, one click each from "Choose who to be": the Area
  * Personnel (the Technical Administrator, and the Assessment Officer, assigned to every movement), and any
- * movement's Board Chairperson or National General Secretary. All invented, at
+ * movement's Board Chairperson or National Movement Admin. All invented, at
  * example.org (a domain that never receives mail), made with every new demo (DemoSeeder).
  */
 final class DemoPeople
@@ -23,7 +23,7 @@ final class DemoPeople
     /** @var array<string, array{role: Role, label: string, explains: string}> a movement's people: key => role */
     public const MOVEMENT = [
         'chair' => ['role' => Role::Board, 'label' => 'Board Chairperson', 'explains' => 'Reads the approved report, may sign the ODP'],
-        'ngs' => ['role' => Role::Ngs, 'label' => 'National General Secretary', 'explains' => 'Adds evidence, and notes on the ODP tasks between follow-ups'],
+        'ngs' => ['role' => Role::Ngs, 'label' => 'National Movement Admin', 'explains' => 'Adds evidence, and notes on the ODP tasks between follow-ups'],
     ];
 
     /** @return list<string> every key a visitor can choose */
@@ -34,7 +34,7 @@ final class DemoPeople
 
     /**
      * Whether this is one of the demo's own people (the Administrator, the assessor, a
-     * movement's Board Chairperson or General Secretary): on the demo, all of them, every
+     * movement's Board Chairperson or National Movement Admin): on the demo, all of them, every
      * one at example.org. Visitors are each of them in turn, so none may be deactivated
      * or deleted there: in the one shared demo it would take the role away from everyone.
      */

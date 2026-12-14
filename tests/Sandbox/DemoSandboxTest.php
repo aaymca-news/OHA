@@ -36,7 +36,7 @@ use Symfony\Component\Mime\Email;
  * The demo site: each visitor registers and gets a demo of their own (their own schema
  * and files), a copy of the showcase the Super Administrator prepares, with everyone in
  * it already (the Administrator, the AAYMCA assessor on every movement, each movement's
- * Board Chairperson and General Secretary). They choose who to be, sign in again on any
+ * Board Chairperson and National Movement Admin). They choose who to be, sign in again on any
  * computer, choose a new password by email, start over (from the latest showcase), or
  * delete it all. Nobody sees anyone else's demo. Real schemas, cleaned up after each test.
  */

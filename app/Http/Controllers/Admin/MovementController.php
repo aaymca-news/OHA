@@ -28,7 +28,7 @@ class MovementController extends Controller
         $movement = $save->handle($request->user(), $this->validated($request));
 
         return redirect()->route('movements.show', $movement)
-            ->with('status', "{$movement->name} has been added. Next, invite its Board Chairperson and National General Secretary in Users & Roles.");
+            ->with('status', "{$movement->name} has been added. Next, invite its Board Chairperson and National Movement Admin in Users & Roles.");
     }
 
     public function edit(Movement $movement): View

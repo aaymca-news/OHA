@@ -58,7 +58,7 @@ final class Navigation
         // A National Movement's own users. Their dashboard is their movement's page (since
         // 23 Nov 2026), so it stays lit there too, and in its evidence library, which opens
         // from that page (27 Nov 2026). The Board Chairperson may sign the ODP, in My Work;
-        // the National General Secretary has no work to act on. Their Library: the Area
+        // the National Movement Admin has no work to act on. Their Library: the Area
         // Resource Repository, what every movement shares.
         if (! $user->isSecretariat()) {
             $items = [$item('dashboard', 'dashboard', 'dashboard', active: ['dashboard', 'movements.*', 'evidence.*'])];
@@ -97,7 +97,7 @@ final class Navigation
         return $items;
     }
 
-    /** Everyone has My Work except the National General Secretary, who has no work in the platform yet. */
+    /** Everyone has My Work except the National Movement Admin, who has no work in the platform yet. */
     public static function hasMyWork(User $user): bool
     {
         return $user->role !== Role::Ngs;

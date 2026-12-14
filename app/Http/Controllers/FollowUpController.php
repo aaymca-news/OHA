@@ -49,7 +49,7 @@ class FollowUpController extends Controller
                 'done' => $tasks->where('done', true)->count(),
                 'blocked' => $tasks->filter(fn (OdpTask $t) => ! $t->done && $t->progress === TaskProgress::Blocked)->count(),
             ],
-            // Between the follow-ups: a note or evidence on a task (the General Secretary, the assessors).
+            // Between the follow-ups: a note or evidence on a task (the National Movement Admin, the assessors).
             'canNote' => $tasks->isNotEmpty() && $gate->allows('note', $tasks->first()),
             // The three follow-ups, each with its date, state and meeting record.
             'meetings' => FollowUpSchedule::for($assessment),
@@ -160,7 +160,7 @@ class FollowUpController extends Controller
         $windows->plan($assessment, $request->user(), $number, $data['due_on'] ?? null);
 
         return redirect()->to(route('follow-up.show', $assessment).'#meeting-'.$number)
-            ->with('status', isset($data['due_on']) ? "Follow-up {$number}’s date is saved. The General Secretary and the assessors are told." : "Follow-up {$number}’s date is cleared.");
+            ->with('status', isset($data['due_on']) ? "Follow-up {$number}’s date is saved. The National Movement Admin and the assessors are told." : "Follow-up {$number}’s date is cleared.");
     }
 
     /** An assessor or an Administrator closes (and so locks) one follow-up, once its meeting is recorded, and may date the next. */
@@ -193,7 +193,7 @@ class FollowUpController extends Controller
         $window = $windows->open($assessment, $request->user());
 
         return redirect()->to(route('follow-up.show', $assessment).'#meeting-'.$window->number)
-            ->with('status', "Follow-up {$window->number} is open. The General Secretary and the assessors are told.");
+            ->with('status', "Follow-up {$window->number} is open. The National Movement Admin and the assessors are told.");
     }
 
     /** An Administrator reopens the last follow-up closed, with a reason. */

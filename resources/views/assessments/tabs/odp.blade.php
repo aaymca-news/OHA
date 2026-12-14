@@ -31,7 +31,7 @@
     @if ($status->published && ! $artefact->isApproved() && ! $closed && $seesDrafts)
         <span class="flex items-center gap-xs text-on-surface-variant">
             <span class="material-symbols-outlined text-[1.125rem]" aria-hidden="true">visibility</span>
-            Staff and the movement’s Board Chairperson and National General Secretary see the last approved version until the new one is approved.
+            Staff and the movement’s Board Chairperson and National Movement Admin see the last approved version until the new one is approved.
         </span>
     @endif
     @if ($me->isSecretariat())
@@ -153,7 +153,7 @@
         'accept' => '.xlsx,.docx,.pdf',
         'fileLabel' => 'ODP file',
         'prompt' => 'Drop the ODP here, or click to choose the file (.xlsx, .docx or .pdf)',
-        'approvedNote' => 'This ODP is approved. A new version goes back to the Administrators for approval; until then, staff and the movement’s Board Chairperson and National General Secretary keep seeing the approved version.',
+        'approvedNote' => 'This ODP is approved. A new version goes back to the Administrators for approval; until then, staff and the movement’s Board Chairperson and National Movement Admin keep seeing the approved version.',
         'askDriveLink' => ! $artefact->drive_file_id,
         'askNote' => $versions->isNotEmpty(),
         'button' => 'Save',

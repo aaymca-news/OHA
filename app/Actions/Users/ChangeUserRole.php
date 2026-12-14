@@ -2,7 +2,6 @@
 
 namespace App\Actions\Users;
 
-use App\Actions\Users\ManagesUsers;
 use App\Enums\Role;
 use App\Exceptions\WorkflowRuleBroken;
 use App\Models\Movement;
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * An Administrator gives a user a new role. Only a Super Administrator gives or
  * takes away an Administrator role, and nobody changes their own.
  *
- * A movement has one Board Chairperson and one National General Secretary: giving
+ * A movement has one Board Chairperson and one National Movement Admin: giving
  * someone a role the movement already has filled deactivates the current holder,
  * which needs $confirmReplace.
  */

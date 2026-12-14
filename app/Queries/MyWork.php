@@ -55,7 +55,7 @@ final class MyWork
                 fn (Artefact $a) => Gate::forUser($user)->inspect('close', $a->assessment));
         }
 
-        // Only the Board Chairperson signs (optional, no target date); the National General Secretary has nothing to sign.
+        // Only the Board Chairperson signs (optional, no target date); the National Movement Admin has nothing to sign.
         if ($user->role === Role::Board) {
             $toSign = $this->artefacts()
                 ->where('kind', ArtefactKind::Odp)

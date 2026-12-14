@@ -9,7 +9,7 @@ use App\Models\User;
 /**
  * The roles the workflow cannot run without: a Super Administrator (who appoints
  * the Administrators), an Administrator of either kind (who approves; their own work
- * too), and for every movement a National General Secretary, who supplies its evidence.
+ * too), and for every movement a National Movement Admin, who supplies its evidence.
  * Behind the warning banner the Administrators see on every page. A Board Chairperson
  * is not among them: their signature is optional since 16 Nov 2026 (closing the
  * assessment ends Stage 1), so a movement without one is not flagged, and nobody is
@@ -41,8 +41,8 @@ final class SystemHealth
 
         if ($withoutGs !== []) {
             $problems[] = count($withoutGs) === 1
-                ? "{$withoutGs[0]} has no National General Secretary, so it cannot supply its own evidence."
-                : count($withoutGs).' movements have no National General Secretary, so they cannot supply their own evidence.';
+                ? "{$withoutGs[0]} has no National Movement Admin, so it cannot supply its own evidence."
+                : count($withoutGs).' movements have no National Movement Admin, so they cannot supply their own evidence.';
             $severity ??= 'serious';
         }
 

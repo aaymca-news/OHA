@@ -80,7 +80,7 @@ it('takes Zambia from a new assessment to a closed one, with the ODP signed, thr
     $this->actingAs($j->assessor)->post(route('artefacts.submit', $report), ['seen' => seen($report)])->assertSessionHasNoErrors();
     $this->actingAs($j->secondAdmin)->get($reportTab)->assertSee('Your approval · version 2');
     $this->actingAs($j->secondAdmin)->post(route('artefacts.approve', $report))
-        ->assertSessionHas('status', 'Approved. All AAYMCA staff and the movement’s Board Chairperson and National General Secretary can now see this version of the report.');
+        ->assertSessionHas('status', 'Approved. All AAYMCA staff and the movement’s Board Chairperson and National Movement Admin can now see this version of the report.');
 
     $this->actingAs($j->chair)->get($reportTab)->assertOk()->assertSee('Version 2 · Zambia OHA Report 2026.pdf')
         ->assertDontSee('Sign and validate')->assertDontSee('Upload a new version');
@@ -135,7 +135,7 @@ it('lets the assessor upload a new version after approval, which goes back for a
 
     $this->actingAs($this->j->otherStaff)->get($reportTab)->assertOk()
         ->assertSee('Version 1 · Zambia OHA Report 2026.pdf')->assertDontSee('Version 2');
-    $this->actingAs($this->j->assessor)->get($reportTab)->assertSee('Staff and the movement’s Board Chairperson and National General Secretary see the last approved version until the new one is approved.');
+    $this->actingAs($this->j->assessor)->get($reportTab)->assertSee('Staff and the movement’s Board Chairperson and National Movement Admin see the last approved version until the new one is approved.');
 });
 
 it('refuses a report that is not Word or PDF, saying why', function () {

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /*
- * The yearly access review (decided 29 Nov 2026): each National General Secretary and Board
+ * The yearly access review (decided 29 Nov 2026): each National Movement Admin and Board
  * Chairperson is confirmed by AAYMCA once a year; not confirmed within 30 days, with
  * warnings first, their sign-in is paused until a Technical Administrator confirms them.
  */

@@ -9,7 +9,7 @@ use App\Support\Navigation;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Ends the access of every National General Secretary and Board Chairperson whose last day
+ * Ends the access of every National Movement Admin and Board Chairperson whose last day
  * (SetAccessEnd) has passed: deactivated and signed out on every device, as an
  * Administrator deactivating them would, recorded in the audit trail as done by the
  * platform. Run each night just after midnight in Nairobi (oha:end-access); until then

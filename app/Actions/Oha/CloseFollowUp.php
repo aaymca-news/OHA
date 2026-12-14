@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  * Settling every unfinished task is not required: tasks unfinished stay on the record
  * (and can still be carried into the next assessment). The follow-up is then read-only
  * history, and the movement is "Cycle complete · ready for the next assessment". The
- * General Secretary and the assessors are told.
+ * National Movement Admin and the assessors are told.
  */
 final class CloseFollowUp
 {

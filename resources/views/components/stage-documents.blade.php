@@ -3,7 +3,7 @@
     OHA Form (the Excel assessment form), 2. the report, 3. the ODP, each with when it was approved and a
     download; then when Stage 1 closed and the follow-ups began. The newest assessment open,
     earlier ones folded. Only approved documents: never the checks or what is missing. The
-    same for the movement's Board Chairperson and National General Secretary as for AAYMCA
+    same for the movement's Board Chairperson and National Movement Admin as for AAYMCA
     staff, who also get "Read", to open each one in its assessment.
       entries  from App\Queries\StageOneDocuments, newest first
 --}}
